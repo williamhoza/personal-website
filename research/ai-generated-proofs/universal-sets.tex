@@ -1,0 +1,176 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.02in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathop{\rm Pr}}
+\setlength{\emergencystretch}{2em}
+\title{Explicit universal sets from rounded bucket sizes}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-3.6em}
+\begin{abstract}
+For every $1\le k\le n$, we give a deterministic construction of a
+$k$-universal subset of $\{0,1\}^n$ of size $2^k k^{O(1)}\log(2n)$.
+Pairwise-independent hashing splits a coordinate set among $\Theta(\log k)$ buckets.
+Rounding the bucket sizes at the scale of their standard deviation leaves only polynomially many profiles. Local linear maps recover most of the rank. On the kernel of these maps the remaining problem is to preserve a direct sum of small binary subspaces. All such direct sums can be enumerated in $2^{O(k)}$ time. An independent construction using hash collisions gives the weaker overhead $2^{O(\log k\log\log k)}$ by a direct covering argument.
+\end{abstract}
+
+\section{Statement and reduction to rank}
+A set $H\subseteq\{0,1\}^n$ is $k$-universal if its projection on every
+$k$ coordinates is the whole $k$-dimensional cube. All logarithms below are base two.
+We use global explicitness, meaning deterministic listing in time polynomial in the total output length.
+This is the standard convention for the Naor--Schulman--Srinivasan construction of size $2^{k+O(\log^2 k)}\log n$ \cite[Theorem 6]{NSS}. See also \cite[Section 1.7.3]{FNM}.
+\begin{theorem}\label{thm:main}
+There is a globally explicit $k$-universal set of size $2^k k^{O(1)}\log(2n)$.
+It can be listed in time $2^k\poly(n,k)$.
+\end{theorem}
+
+Write $E_S=\operatorname{span}\{e_j:j\in S\}$. We construct a family of binary matrices with $k+2$ rows such that for each $k$-set $S$, at least one matrix $M$ is injective on $E_S$. The words $M^{\mathsf T}z$, $z\in\F^{k+2}$, realize every assignment on $S$, since the transpose of the restricted matrix is surjective.
+
+By the universe-reduction splitter of Naor, Schulman, and Srinivasan \cite[Lemma 2]{NSS}, there is an explicit family of $k^{O(1)}\log(2n)$ maps from $[n]$ to $[N]$, where $N=k^2$, such that every $k$-set is injected by some map. We work on $[N]$ throughout. Pulling back every word along every map gives the theorem on $[n]$. It suffices to consider large $k$, as the finitely many smaller cases can use the entire reduced cube.
+
+\section{Rounding the bucket sizes}
+Choose a power of two $d=\Theta(\log k)$ and an integer $B=\Theta(\sqrt{k/d})$. For example, take the least power of two $d\ge 8\log k$ and take $B=\lceil\sqrt{k/d}/8\rceil$. These constants also give the listing-time bound in Theorem~\ref{thm:main}. Define
+\[
+r=k/d,\qquad C=\lceil r+\sqrt{k}\rceil,\qquad
+s=\lceil\log(32d)\rceil,\qquad w=B+2s.
+\]
+Take a pairwise-independent hash $h:[N]\to[d]$ from a polynomial-size family. One construction embeds $[N]$ in the field of order $2^{\lceil\log N\rceil}$, takes all affine functions over this field and projects onto $\log d$ output bits.
+
+Fix $S\in\binom{[N]}{k}$ and put $S_i=S\cap h^{-1}(i)$, $c_i=|S_i|$.
+Pairwise independence gives
+\[
+\E_h\sum_{i=1}^d (c_i-r)^2=k(1-1/d).
+\]
+Thus some $h$ gives a sum at most $k$, implying $c_i\le C$ for all $i$.
+The profile $q_i=\lfloor c_i/B\rfloor$ satisfies
+\[
+\sum_{i=1}^d |q_i-\lfloor r/B\rfloor|
+\le d+B^{-1}\sum_i |c_i-r|
+\le d+\sqrt{dk}/B\le 9d.
+\]
+There are at most $2^d\binom{10d}{d}=2^{O(d)}=k^{O(1)}$ candidate profiles: choose signs and enumerate vectors of nonnegative integers with sum at most $9d$. This gives an explicit enumeration even though $S$ is unknown.
+
+For each candidate profile take $t_i=\max\{0,Bq_i-s\}$. Discard profiles with an entry $q_i$ outside $[0,\lfloor C/B\rfloor]$ or with $\sum_i t_i>k$. On the true profile $t_i\le c_i$ and
+\begin{equation}\label{eq:margin}
+t_i>0\ \Longrightarrow\ c_i-t_i\ge s,\qquad t_i+w\ge c_i+s.
+\end{equation}
+The $t_i$ rows will be kept, and an additional $w$ rows per bucket will be compressed jointly.
+
+\section{A common local matrix for all buckets}
+A local matrix $A$ has $C+w$ rows and $N$ columns. For a subset $T\subseteq[N]$ of size $c\le C$, put $t=\max\{0,B\lfloor c/B\rfloor-s\}$. Call $A$ good for $T$ if the first $t$ rows restricted to $T$ have row rank $t$, and the first $t+w$ rows restricted to $T$ have column rank $c$. We construct a list $\mathcal A$ of polynomially many matrices such that for every $T$ the fraction of bad indices is less than $1/(2d)$.
+
+For uniform $A$, let $Z_T(A)$ count nonzero left-kernel vectors of the first restricted matrix and nonzero right-kernel vectors of the second. Rank failure implies $Z_T(A)\ge1$. By testing a fixed vector and using \eqref{eq:margin},
+\begin{equation}\label{eq:wit}
+\E Z_T(A)=(2^t-1)2^{-c}+(2^c-1)2^{-(t+w)}
+\le 2^{1-s}\le 1/(16d).
+\end{equation}
+There are $Q=\sum_{c=0}^C\binom{N}{c}\le 2^{O(k)}$ tests, since $C=O(k/\log k)$ and $N=k^2$.
+
+Here is an explicit selection algorithm. Initialize the weight of each test to one. With weights $a_T$ fixed, choose a matrix for which
+\[
+\sum_T a_T Z_T(A)\le (16d)^{-1}\sum_T a_T.
+\]
+Fix the entries successively to whichever bit gives the smaller conditional expectation. Each witness imposes linear equations on the remaining entries, whose probability is zero if inconsistent and $2^{-u}$ if consistent of rank $u$. The algorithm can enumerate every test and every witness, at most $2^{O(k)}$ pairs. After choosing $A$, double the weight of each failed test. The total weight increases by a factor at most $1+1/(16d)$.
+
+Take $L=\lceil 8d\log(2Q)\rceil$ matrices. If a test fails $f$ times then $2^f\le Q(1+1/(16d))^L$, so $f/L<1/(2d)$. The construction is deterministic and costs $2^{O(k)}$ time. In particular, for any $S_1,\dots,S_d$ of sizes at most $C$, a union bound gives a \emph{single} list index good for all $d$ sets.
+
+\section{Compressing the remaining subspaces}
+For a hash $h$, profile $(q_i)$ and $A\in\mathcal A$, define two maps on $\F^N$. In bucket $i$, apply $A$ to the input supported there. Put its first $t_i$ rows in a separate block of $P$, and its next $w$ rows in a separate block of $T$. In particular, $P$ has $\sum_i t_i$ output coordinates, and $T$ has $dw$.
+
+Fix a target $S$ and choices $h,(q_i),A$ as above that work for $S$. Write $K_i$ for the kernel on $E_{S_i}$ of its $t_i$ local prefix rows. Then
+\[
+\ker(P|_{E_S})=\bigoplus_{i=1}^d K_i,\qquad
+\dim K_i=c_i-t_i.
+\]
+The local tail map is injective on $K_i$ because its stack with the prefix has column rank $c_i$. Its image on $K_i$ is a subspace $U_i\le\F^w$, in its own output block. Hence $T$ takes $\ker(P|_{E_S})$ isomorphically to
+\[
+U=U_1\oplus\cdots\oplus U_d\le (\F^w)^d,\qquad
+\dim U=\ell:=k-\sum_i t_i.
+\]
+The algorithm knows $\ell$ from the profile. The entire class of possible $U$'s has at most $2^{dw^2}$ descriptions. Indeed, the column spans of all $w$-by-$w$ matrices enumerate all subspaces of $\F^w$. Since $dw^2=O(k)$, the algorithm can enumerate these descriptions and retain those of dimension $\ell$.
+
+For each relevant $\ell$ we build a list $\mathcal D_\ell$ of $O(1+dw^2)$ linear maps from $\F^{dw}$ to $\F^{\ell+2}$. For every enumerated $U$ of dimension $\ell$, some list member is injective on $U$. To construct the list, take the product-space descriptions still uncovered. For a uniform matrix $D$ and one such $U$,
+\[
+\E\, |(\ker D\cap U)\setminus\{0\}|=(2^\ell-1)2^{-(\ell+2)}<1/4.
+\]
+Choose $D$ by conditional expectations so that the total number of nonzero witnesses is at most one quarter of the number of uncovered descriptions. Again, each witness specifies linear equations on the entries. Remove the descriptions on which $D$ is injective and repeat. At most one quarter remain in each round. There are at most $2^{dw}$ vectors to enumerate per description and $dw=O(\sqrt{k\log k})$. If $\ell>dw$ there is no description to cover and the profile may be omitted.
+
+For each choice of $D\in\mathcal D_\ell$, output the matrix
+\[
+M=\begin{bmatrix}P\\DT\end{bmatrix}.
+\]
+For the successful choices, $Px=0$ and $x\in E_S$ imply $Tx\in U$. If also $DTx=0$, injectivity of $D$ on $U$ gives $Tx=0$. Injectivity of $T$ on the prefix kernel then gives $x=0$. Thus $M$ is injective on $E_S$. Its row count is $\sum_i t_i+\ell+2=k+2$.
+
+There are polynomially many hashes, profiles, local matrices, and final matrices per profile. Their row spaces therefore give $2^k k^{O(1)}$ words on $[N]$. The initial pullback gives $2^k k^{O(1)}\log(2n)$ words on $[n]$.
+
+\paragraph{Listing time.}
+The proof already gives deterministic $2^{O(k)}\poly(n)$ time. For the stated constants, $\log Q\le (C+1)\log N+O(1)\le (1/4+o(1))k$, and the local witnesses add a factor $2^{O(C)}=2^{o(k)}$ per test. The number of residual descriptions is at most $2^{(1/64+o(1))k}$, and the number of witnesses per description is $2^{o(k)}$. All other preprocessing factors are polynomial in $k$. In particular weights have polynomial bit length, and conditional probabilities are dyadic rationals with polynomial bit length. These bounds put the reduced-universe preprocessing below $2^k\poly(k)$. Constructing the splitter and listing the pulled-back words take $2^k\poly(n,k)$ time in total, including deterministic removal of duplicates if desired. This proves Theorem~\ref{thm:main}.
+\section{A second construction using collisions}
+
+Suppose the coordinate universe has already been reduced to $[N]$, where
+$N=k^2$. We give a globally explicit construction of size
+$2^{k+O(\log k\log\log k)}$ on this universe. We assume $k$ is sufficiently
+large, since the full cube handles the finitely many smaller values.
+
+Let $M$ be the least power of two at least $k\log^2 k$. There is a
+polynomial-size family of hashes $h:[N]\to[M]$ such that every $k$-set $S$
+has a hash with at most $D=\lfloor k/\log^2 k\rfloor$ repeated values,
+counted as $d=k-|h(S)|$. Indeed, embed $[N]$ in the binary field of order
+$2^{\lceil\log N\rceil}$, use all affine functions on this field, and retain
+$\log M$ output bits. For each hash, $d$ is bounded by its number of
+colliding pairs on $S$. Pairwise independence gives expected pair count
+$\binom{k}{2}/M$, so some hash has $d\le D$.
+
+For each $0\le d\le D$, construct a family $W_d\subseteq\{0,1\}^N$ of
+size $O(2^d(1+d\log N))$ that realizes every labeling of every $d$-edge
+forest on $[N]$ by edge differences $w_u\oplus w_v$. A uniform word realizes
+each labeled forest with probability $2^{-d}$, since each tree has two
+consistent vertex labelings. There are at most $(2N^2)^d$ constraints.
+Repeatedly choose a word satisfying at least a $2^{-d}$ fraction of the
+remaining constraints by fixing its bits by conditional expectations. For
+each tree, count how many of its two vertex labelings agree with the fixed
+bits, and divide by the number of assignments to its unfixed vertices.
+Multiplying over trees gives the conditional probability. This constructs
+$W_d$ in $2^{O(k)}$ time, including the enumeration of all labeled forests,
+since $D\log N=O(k)$. Set $W_0=\{0^N\}$.
+
+We also need a $(k-d)$-universal family $V_{k-d}$ on $[M]$. Write
+$s=k-d$, take $r=\lceil\log\log k\rceil$ and put $t=\lceil s/r\rceil$.
+First construct a $t$-universal family $B$ on $[M]$ by the same greedy
+argument applied to all $2^t\binom{M}{t}$ labeled $t$-sets. Thus
+$|B|=O(2^t t\log M)$, and the construction takes $2^{O(k)}$ time because
+$t\log(2eM/t)=O(k)$. Enumerate partitions of $[M]$ into $r$ consecutive
+intervals and put an independently chosen word of $B$ on each interval.
+Every $s$-set admits such a partition with at most $t$ selected coordinates
+per interval, by cutting its sorted list into $r$ nearly equal groups.
+The resulting family $V_s$ has size at most
+$M^{r-1}|B|^r=2^{s+O(\log k\log\log k)}$, using $rt<s+r$.
+
+Output the words $i\mapsto w_i\oplus v_{h(i)}$ for all $h$, $0\le d\le D$,
+$w\in W_d$ and $v\in V_{k-d}$. For a prescribed assignment $b$ on $S$,
+choose a good hash and take $d=k-|h(S)|$. Within each nonempty fiber on
+$S$, choose a spanning tree and label each edge $uv$ by $b_u\oplus b_v$.
+These trees have $d$ edges in total. Some $w\in W_d$ realizes their labels,
+so $b_i\oplus w_i$ is constant on each fiber. Some $v\in V_{k-d}$ realizes
+these constants on the $k-d$ occupied images. The corresponding output
+agrees with $b$ throughout $S$. The factors $2^d$ and $2^{k-d}$ multiply to
+$2^k$, giving the claimed size after summing over hashes and deficits.
+\begin{thebibliography}{2}
+\bibitem{NSS} M. Naor, L. J. Schulman, and A. Srinivasan.
+\emph{Splitters and near-optimal derandomization}. FOCS, 1995.
+\href{https://users.cms.caltech.edu/~schulman/Papers/splitters.pdf}{Author's copy}.
+\bibitem{FNM} W. M. Hoza and Z. Lv.
+\emph{Fooling near-maximal decision trees}. APPROX/RANDOM, 2025.
+\href{https://doi.org/10.4230/LIPIcs.APPROX-RANDOM.2025.35}{doi:10.4230/LIPIcs.APPROX/RANDOM.2025.35}.
+\end{thebibliography}
+\end{document}
