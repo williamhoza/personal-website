@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="/temml/Temml-Latin-Modern.css" />
+    <script src="/temml/temml.min.js"></script>
+    <script src="/temml/auto-render.min.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+    <title>Introduction to Complexity Theory | Winter 2027 | William Hoza</title>
+    
+    <link href="https://fonts.googleapis.com/css?family=Roboto:400,400i,700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/main.css" />
+
+    <style>
+      @media screen {
+          html {
+              background-color: #e3e2e7;
+              scroll-behavior:smooth;
+          }
+
+          body {
+              max-width: 1010px;
+              padding:0;
+              margin:auto;
+              box-sizing:border-box;
+              background-color:white;
+          }
+
+          main {
+              padding: 50px 12px;
+              box-sizing:border-box;
+              max-width: 790px;
+              margin:auto;
+          }
+      }
+
+      hr {
+        border-color: #a0a0a0;
+      }
+
+      h1 {
+        font-size: 24px;
+        counter-reset: section;
+      }
+
+      h2 {
+        font-size:20px;
+        counter-reset: subsection;
+      }
+
+      h2:before {
+        counter-increment: section;
+        content:counter(section) ". ";
+      }
+
+      h3 {
+        font-size:17px;
+      }
+
+      h3:before {
+        counter-increment: subsection;
+        content:counter(section) "." counter(subsection) ". ";
+      }
+
+      .toc-item:target {
+        background-color:yellow;
+      }
+
+      #weekly-schedule {
+        border-collapse: collapse;
+        margin-bottom:20px;
+      }
+
+      #weekly-schedule td, #weekly-schedule th {
+        padding:10px;
+        border:1px solid #a0a0a0;
+      }
+
+      td {
+        vertical-align:top;
+        padding:15px;
+      }
+
+      .timeline {
+        width: 100%;
+        border:2px solid #800000;
+        border-spacing:0;
+        background-color:#800000;
+        border-radius:10px;
+        margin-bottom:50px;
+        margin-top:30px;
+      }
+
+      .timeline tr:nth-child(odd):not(:first-child) {
+        background-color:#e0e0e0;
+      }
+
+      .timeline tr:nth-child(even) {
+        background-color:white;
+      }
+
+      .timeline th {
+        padding:10px;
+        color:white;
+      }
+
+      .reading, .slides, .materials {
+        margin-top:10px;
+        margin-left:30px;
+      }
+
+      .slides::before {
+        content: "Slides: ";
+        font-style: italic;
+      }
+
+      .materials::before {
+        content: "Materials: ";
+        font-style: italic;
+      }
+
+      .reading.extra::before {
+        content: "Optional additional reading: ";
+        font-style: italic;
+      }
+
+      .reading::before {
+        content: "Reading: ";
+        font-style: italic;
+      }
+    </style>
+  </head>
+  
+  <body>
+    <main>
+      <!--p style="color:red;">
+        (DRAFT)
+      </p>
+      <hr-->
+      <h1>
+        CMSC 28100: Introduction to Complexity Theory (Winter 2027)
+      </h1>
+      <p>
+        <strong>Term: </strong> Winter 2027 at the University of Chicago
+      </p>
+      <p>
+        <strong>Instructor: </strong> <a href="/">William Hoza</a> (<a href="mailto:williamhoza@uchicago.edu">williamhoza@uchicago.edu</a>)
+      </p>
+      <p>
+        <strong>TA: </strong> TBA
+      </p>
+      <div id="toc-container">
+        <hr />
+        <p>
+          Jump to: <span id="toc-loading">(loading...)</span>
+        </p>
+        <ol id="toc"></ol>
+      </div>
+      <hr />
+      <h2 class="toc-item">Course Description</h2>
+      <p>
+        In this course, we will study the mathematical and philosophical foundations of computer science. Our central mission will be to understand <em>which problems can be solved through computation</em>, focusing especially on impossibility proofs. In the first part of the course, we will develop techniques for proving that certain problems, such as the "halting problem," cannot be solved by any algorithm whatsoever. In the second part of the course, we will study computation in a world where resources, such as time and space (memory), are limited. We will prove that certain problems are "intractable," meaning that they cannot be solved by polynomial-time algorithms, and we will develop the theory of "NP-completeness," which enables us to identify many important problems that are likely to be intractable. If all goes well, at the end of the course, you will be able to:
+      </p>
+      <ul>
+        <li>Reason about computation using mathematical models such as Turing machines and Boolean circuits.</li>
+        <li>Use reductions to identify undecidable and intractable problems.</li>
+        <li>Interpret and explain theorems and questions regarding the ultimate limits of computation.</li>
+      </ul>
+      <hr />
+      <h2 class="toc-item">Meeting Times and Locations</h2>
+      <table id="weekly-schedule">
+        <tr>
+          <th>When</th>
+          <th>Where</th>
+          <th>What</th>
+        </tr>
+        <tr>
+          <td>Mondays, 11am - 12:30pm</td>
+          <td>JCL 311</td>
+          <td>Office hours</td>
+        </tr>
+        <tr>
+          <td>Mondays, 3:30pm - 4:20pm</td>
+          <td>TBA</td>
+          <td>Lecture</td>
+        </tr>
+        <tr>
+          <td>Mondays, 4:30pm - 5:20pm</td>
+          <td>TBA</td>
+          <td>Discussion (option 1)</td>
+        </tr>
+        <tr>
+          <td>Tuesdays, 3:30pm - 4:20pm</td>
+          <td>TBA</td>
+          <td>Discussion (option 2)</td>
+        </tr>
+        <tr>
+          <td>Wednesdays, 3:30pm - 4:20pm</td>
+          <td>TBA</td>
+          <td>Lecture</td>
+        </tr>
+        <tr>
+          <td>Fridays, 3:30pm - 4:20pm</td>
+          <td>TBA</td>
+          <td>Lecture</td>
+        </tr>
+      </table>
+      <hr />
+      <h2 class="toc-item">Course Timeline</h2>
+      <p>
+        (The information below will be updated throughout the quarter.)
+      </p>
+      <table class="timeline">
+        <tr><th>
+          Week 1 (Jan 4 - 8)
+        </th></tr>
+        <tr><td>
+          <strong>Monday lecture:</strong> <em>[Lecture summary will go here]</em>
+          <div class="slides">
+          </div>
+          <div class="reading"></div>
+        </td></tr>
+        <tr><td>
+          <strong>Monday/Tuesday discussion:</strong> Working on Exercise 1 together.
+        </td></tr>
+        <tr><td>
+          <strong>Wednesday at noon:</strong> ⏰ Exercise 1 is due.
+        </td></tr>
+        <tr><td>
+          <strong>Wednesday lecture:</strong>
+          <div class="slides">
+          </div>
+          <div class="reading"></div>
+        </td></tr>
+        <tr><td>
+          <strong>Friday lecture:</strong>
+          <div class="slides">
+          </div>
+          <div class="reading"></div>
+        </td></tr>
+      </table>
+
+      <table class="timeline">
+        <tr><th>
+          Week 2 (Jan 11 - 15)
+        </th></tr>
+        <tr><td>
+          <strong>Monday lecture:</strong>
+          <div class="slides">
+          </div>
+          <div class="reading"></div>
+        </td></tr>
+        <tr><td>
+          <strong>Monday/Tuesday discussion:</strong> ✍🏻 Quiz 1.
+        </td></tr>
+        <tr><td>
+          <strong>Wednesday lecture:</strong>
+          <div class="slides">
+          </div>
+          <div class="reading"></div>
+        </td></tr>
+        <tr><td>
+          <strong>Thursday at noon:</strong> ⏰ Exercises 2-3 are due.
+        </td></tr>
+        <tr><td>
+          <strong>Friday lecture:</strong>
+          <div class="slides">
+          </div>
+          <div class="reading"></div>
+        </td></tr>
+      </table>
+
+      <table class="timeline">
+        <tr><th>
+          Week 3 (Jan 18 - 22)
+        </th></tr>
+        <tr><td>
+          <strong>Monday lecture:</strong> Canceled due to Martin Luther King Jr. Day.
+        </td></tr>
+        <tr><td>
+          <strong>Monday/Tuesday discussion:</strong> Canceled due to Martin Luther King Jr. Day.
+        </td></tr>
+        <tr><td>
+          <strong>Wednesday lecture:</strong>
+          <div class="slides">
+          </div>
+          <div class="reading"></div>
+        </td></tr>
+        <tr><td>
+          <strong>Thursday at noon:</strong> ⏰ Exercises 4-7 are due.
+        </td></tr>
+        <tr><td>
+          <strong>Friday lecture:</strong>
+          <div class="slides">
+          </div>
+          <div class="reading"></div>
+        </td></tr>
+      </table>
+
+      <table class="timeline">
+        <tr><th>
+          Week 4 (Jan 25 - 29)
+        </th></tr>
+        <tr><td>
+          <strong>Monday lecture:</strong>
+          <div class="slides">
+          </div>
+          <div class="reading"></div>
+        </td></tr>
+        <tr><td>
+          <strong>Monday/Tuesday discussion:</strong> Working on exercises 8-11 together.
+        </td></tr>
+        <tr><td>
+          <strong>Wednesday at noon:</strong> ⏰ Exercises 8-11 are due.
+        </td></tr>
+        <tr><td>
+          <strong>Wednesday lecture:</strong>
+          <div class="slides">
+          </div>
+          <div class="reading"></div>
+        </td></tr>
+        <tr><td>
+          <strong>Friday lecture:</strong>
+          <div class="slides">
+          </div>
+          <div class="reading"></div>
+        </td></tr>
+      </table>
+
+      <table class="timeline">
+        <tr><th>
+          Week 5 (Feb 1 - 5)
+        </th></tr>
+        <tr><td>
+          <strong>Monday lecture:</strong>
+          <div class="slides">
+          </div>
+          <div class="reading"></div>
+        </td></tr>
+        <tr><td>
+          <strong>Monday/Tuesday discussion:</strong> ✍🏻 Quiz 2.
+        </td></tr>
+        <tr><td>
+          <strong>Wednesday lecture:</strong>
+          <div class="slides">
+          </div>
+          <div class="reading"></div>
+        </td></tr>
+        <tr><td>
+          <strong>Thursday at noon:</strong> ⏰ Exercises 12-13 are due.
+        </td></tr>
+        <tr><td>
+          <strong>Friday lecture:</strong>
+          <div class="slides">
+          </div>
+          <div class="reading"></div>
+        </td></tr>
+      </table>
+
+      <table class="timeline">
+        <tr><th>
+          Week 6 (Feb 8 - 12)
+        </th></tr>
+        <tr><td>
+          <strong>Monday lecture:</strong>
+          <div class="slides">
+          </div>
+          <div class="reading"></div>
+        </td></tr>
+        <tr><td>
+          <strong>Monday/Tuesday discussion:</strong> Working on exercises 14-17 together.
+        </td></tr>
+        <tr><td>
+          <strong>Wednesday at noon:</strong> ⏰ Exercises 14-17 are due.
+        </td></tr>
+        <tr><td>
+          <strong>Wednesday lecture:</strong>
+          <div class="slides">
+          </div>
+          <div class="reading"></div>
+        </td></tr>
+        <tr><td>
+          <strong>Friday lecture:</strong>
+          <div class="slides">
+          </div>
+          <div class="reading"></div>
+        </td></tr>
+      </table>
+
+      <table class="timeline">
+        <tr><th>
+          Week 7 (Feb 15 - 19)
+        </th></tr>
+        <tr><td>
+          <strong>Monday lecture:</strong>
+          <div class="slides">
+          </div>
+          <div class="reading"></div>
+        </td></tr>
+        <tr><td>
+          <strong>Monday/Tuesday discussion:</strong> ✍🏻 Quiz 3.
+        </td></tr>
+        <tr><td>
+          <strong>Wednesday lecture:</strong>
+          <div class="slides">
+          </div>
+          <div class="reading"></div>
+        </td></tr>
+        <tr><td>
+          <strong>Thursday at noon:</strong> ⏰ Exercises 18-19 are due.
+        </td></tr>
+        <tr><td>
+          <strong>Friday lecture:</strong>
+          <div class="slides">
+          </div>
+          <div class="reading"></div>
+        </td></tr>
+      </table>
+
+      <table class="timeline">
+        <tr><th>
+          Week 8 (Feb 22 - 26)
+        </th></tr>
+        <tr><td>
+          <strong>Monday lecture:</strong>
+          <div class="slides">
+          </div>
+          <div class="reading"></div>
+        </td></tr>
+        <tr><td>
+          <strong>Monday/Tuesday discussion:</strong> Working on exercises 20-23 together.
+        </td></tr>
+        <tr><td>
+          <strong>Wednesday at noon:</strong> ⏰ Exercises 20-23 are due.
+        </td></tr>
+        <tr><td>
+          <strong>Wednesday lecture:</strong>
+          <div class="slides">
+          </div>
+          <div class="reading"></div>
+        </td></tr>
+        <tr><td>
+          <strong>Friday lecture:</strong>
+          <div class="slides">
+          </div>
+          <div class="reading"></div>
+        </td></tr>
+      </table>
+
+      <table class="timeline">
+        <tr><th>
+          Week 9 (Mar 1 - 5)
+        </th></tr>
+        <tr><td>
+          <strong>Monday lecture:</strong>
+          <div class="slides">
+          </div>
+          <div class="reading"></div>
+        </td></tr>
+        <tr><td>
+          <strong>Monday/Tuesday discussion:</strong> ✍🏻 Quiz 4.
+        </td></tr>
+        <tr><td>
+          <strong>Wednesday lecture:</strong>
+          <div class="slides">
+          </div>
+          <div class="reading"></div>
+        </td></tr>
+        <tr><td>
+          <strong>Thursday at noon:</strong> ⏰ Exercises 24-25 are due.
+        </td></tr>
+        <tr><td>
+          <strong>Friday lecture:</strong>
+          <div class="slides">
+          </div>
+          <div class="reading"></div>
+        </td></tr>
+      </table>
+
+      <p><strong>Date/time TBD:</strong> ✍🏻 Final exam.</p>
+      <hr />
+      <h2 class="toc-item">Exercises</h2>
+      <p>
+        I will assign 25 exercises throughout the quarter. Homework will be graded only for completion, and it only represents a small portion of your overall grade. Nevertheless, I strongly encourage you to take the exercises seriously and work hard on them, because exercises are a powerful tool for learning.
+      </p>
+      <p>Solving an exercise in this course is often a two-step process:</p>
+      <ol>
+        <li>First, you have to work to understand precisely what the exercise is asking you to do. Make sure you understand all the relevant concepts. Ask yourself, what <em>type</em> of mathematical object are we talking about? A string? A set? A function? A Turing machine?</li>
+        <li>Then, after you get clear on any conceptual issues, you might need to solve a puzzle. Use a bit of trial and error. If an idea you tried didn't work, see if you can articulate to yourself <em>why</em> it didn't work. Learn a lesson that you can use to formulate your next idea.</li>
+      </ol>
+      <p>
+        Students sometimes fall into a trap of thinking that the first step ought to be very easy, and only the second step is the "real" exercise. On the contrary, in my experience, <em>getting straight on conceptual issues is the main challenge for students in this course.</em> Puzzles do play a role in this course, but conceptual clarity is more important.
+      </p>
+      <h3>Permitted resources</h3>
+      <p>
+        You are permitted to use whatever resources you want for solving homework exercises, including AI tools. Artificial intelligence can be a genuinely useful tool for human learning these days. However, I encourage you to be judicious. Struggling and grappling with challenges is how we grow; don't rob yourself of the opportunity. Here are some suggested guidelines.
+      </p>
+      <ul>
+        <li>At first, don't allow yourself to use any resources except the slides and notes posted on this webpage. Try to figure it out on your own.</li>
+        <li>If you've been working on an exercise for 30 minutes or so and you are stuck, then ask for a small hint from a friend, a TA, me, or a chatbot. Explain your thoughts so far so you can get a customized hint specifically for you. Ask for more hints if necessary. Here is a <a href="hint-prompt.txt">prompt</a> you can use, if you want.</li>
+        <li>If you're still stuck after a couple of hours, read the official solution that I will post. Study it until you understand it. Then put it away and write a solution in your own words, without consulting the official solution or anything else.
+        <li>Watch out -- the hints and solutions you are given might not be correct! Friends, TAs, professors, and chatbots are all fallible.</li>
+        <li>After you write your solution, consider uploading it into a chatbot and asking the chatbot to look for flaws. AI models are quite good at finding bugs in proofs these days. Still, you should use your own judgment to decide whether the chatbot's critiques are legitimate. Here is a <a href="critique-prompt.txt">prompt</a> you can use, if you want.</li>
+      </ul>
+      <h3>Submitting your solutions</h3>
+      <p>
+        Submit your solutions through Gradescope.
+      </p>
+      <p>
+        You will receive full credit as long as you submit <em>something</em>. Technically, you could just submit a couple of dinosaur emojis and call it a day, but I don't recommend it. If you don't understand enough to write a full solution in your own words, that's okay, just share some of your thoughts about the exercise.
+      </p>
+      <hr />
+      <h2 class="toc-item">Discussions</h2>
+      <p>
+        In addition to lectures, we have "discussion" meetings on Mondays and Tuesdays.
+      </p>
+      <p>
+        In some cases, we will use these discussion meetings to work on exercises together in groups. In these cases, you are welcome to attend the Monday meeting, the Tuesday meeting, or both, regardless of your official enrollment. Please put away your electronic devices for these meetings, so that everyone has an opportunity to practice solving problems by hand. (Exception: Please do bring your laptops for the Week 1 discussion meeting.)
+      </p>
+      <p>
+        In other cases, we will use discussion meetings for quizzes. In these cases, feel free to take the quiz in either the Monday meeting or the Tuesday meeting, but not both.
+      </p>
+      <hr />
+      <h2 class="toc-item">Grading Policies</h2>
+      <h3>Numeric Grades</h3>
+      <p>
+        Your work throughout the quarter will be weighted as follows.
+      </p>
+      <ul>
+        <li>Homework: 5% (graded for completion only)</li>
+        <li>Participation: 10%</li>
+        <li>Quiz 1: 10%</li>
+        <li>Quiz 2: 15%</li>
+        <li>Quiz 3: 15%</li>
+        <li>Quiz 4: 15%</li>
+        <li>Final exam: 30%</li>
+      </ul>
+      <p>
+        Also, you will get a grade boost if your performance on the final exam is much better than your average performance on everything else. Specifically, your overall numeric grade in the course will be calculated using the formula
+        $$
+          G = 0.7 \cdot A + 0.3 \cdot B + 0.3 \cdot B^6 \cdot \max(B - A, 0),
+        $$
+        where $B$ is your score on the final exam and $A$ is the weighted average of everything else, normalized so that $A$ and $B$ are between $0$ and $1$.
+      </p>
+      <p>
+        On the one hand, <strong>doing well on the quizzes will largely safeguard your grade</strong> against any challenges you might face on the final exam. For example, if you go into the final exam with an average score of 95%, and then you get a 65% on the final exam, your overall grade will be 86%. I hope this motivates you to study for the quizzes, and I hope it helps to calm your nerves going into the final exam.
+      </p>
+      <p>
+        At the same time, <strong>even if you struggle with the quizzes, you can still succeed in this course</strong> by doing well on the final exam. For example, if you go into the final exam with an average score of 65%, and then you get a 95% on the final exam, your overall grade will be 80.6%. I hope that this helps to calm your nerves going into the quizzes, and I hope it motivates you to redouble your study efforts if a quiz goes poorly.
+      </p>
+      <h3>Letter Grades</h3>
+      <p>
+        The tentative letter grade thresholds are as follows.
+        <ul>
+          <li>50% is the minimum numeric grade that translates to D</li>
+          <li>57% is the minimum numeric grade that translates to D+</li>
+          <li>63% is the minimum numeric grade that translates to C-</li>
+          <li>69% is the minimum numeric grade that translates to C</li>
+          <li>74% is the minimum numeric grade that translates to C+</li>
+          <li>79% is the minimum numeric grade that translates to B-</li>
+          <li>83% is the minimum numeric grade that translates to B</li>
+          <li>87% is the minimum numeric grade that translates to B+</li>
+          <li>90% is the minimum numeric grade that translates to A-</li>
+          <li>93% is the minimum numeric grade that translates to A</li>
+        </ul>
+        At the end of the quarter, after I've had a chance to review all the grades, I might make the thresholds slightly more generous. I won't make them harsher.
+      </p>
+      <h3>Late Work</h3>
+      <p>
+        You are strongly encouraged to complete each exercise within the allotted time. If you don't master the subject matter of a particular exercise by the deadline, then you might have trouble understanding the topics we discuss in the following classes.
+      </p>
+      <p>
+        That being said, I understand that occasionally missing a deadline is inevitable. If you submit your work within 48 hours of the official deadline, you will still get full credit, although we might not be able to give you timely feedback. If you need a longer extension because of some special circumstances, please send me an email.
+      </p>
+      <h3>Regrade Requests</h3>
+      <p>
+        If you think a quiz or exam was graded incorrectly, please submit a regrade request through Gradescope.
+      </p>
+      <hr />
+      <h2 class="toc-item">Academic Honesty</h2>
+      <p>
+        People often say that if you cheat in school, you are only cheating yourself, but I don't agree. When students cheat, they decrease the value of a UChicago degree in the eyes of employers and graduate schools, negatively impacting other students by depriving them of a way to demonstrate their genuine mastery of a subject.
+      </p>
+      <p>
+        I think students mostly understand this. When a student cheats, it usually isn't something they feel good about. It's something they do because they are in a tight spot. If you cheat on a quiz/exam in my course and you regret it afterward, please send me an email and we'll see what we can do to work it out. 
+      </p>
+      <p>
+        More generally, if you ever find yourself in any kind of irregular / problematic / questionable situation related to academic honesty in this course, send me an email and explain what happened. I encourage you to follow this simple protocol in every course you take. Depending on the circumstances, you might face some consequences such as a lowered score, but don't let this deter you. <em>A clean conscience is worth more than any grade.</em>
+      </p>
+      <hr />
+      <h2 class="toc-item">Inclusion and Accessibility</h2>
+      <p>
+        This course, like every course you take, ought to be an enjoyable and enriching experience. You have a right to be treated with respect and a responsibility to treat others with respect. I want all students to be able to fully participate in this course. Let me know if you need an accommodation for any reason, so we can explore possible solutions together. If applicable, please follow the protocols established by UChicago Student Disability Services.
+      </p>
+      <p>
+        To highlight a few facets of these topics:
+      </p>
+      <ul>
+        <li>You are encouraged to ask questions in class, and you should make your classmates feel comfortable asking questions in class. There is no shame in not knowing something or not understanding something. Questions make the course better for everyone.</li>
+        <li>I am happy to work with any students who are pregnant/parenting to figure out the best way to make the course work for you.</li>
+        <li>Computer scientists and mathematicians can come from many diverse backgrounds, and nobody should experience prejudice or discrimination in this course.</li>
+      </ul>
+    </main>
+
+    <script>
+      function generateTOC() {
+        const sectionTitles = document.getElementsByClassName("toc-item");
+        for (i = 0; i < sectionTitles.length; i++) {
+          const title = sectionTitles[i].innerText;
+          const urlTitle = title.replaceAll(" ", "-").toLowerCase();
+          sectionTitles[i].id = urlTitle;
+          const listItem = document.createElement("li");
+          const link = document.createElement("a");
+          link.innerText = title;
+          link.href = "#" + urlTitle;
+          listItem.appendChild(link);
+          document.querySelector("#toc").appendChild(listItem);
+        }
+        document.querySelector("#toc-loading").style.display = "none";
+      }
+
+      generateTOC();
+    </script>
+
+    <script>
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "$", right: "$", display: false }
+        ]
+      });
+    </script>
+  </body>
+</html>
