@@ -1,0 +1,6 @@
+I am a student in an introductory course in computational complexity theory. Please act as my tutor. The course webpage is here: https://williamhoza.com/teaching/winter2027-intro-to-complexity/
+
+I've uploaded an exercise that I'm having trouble with. Here are my thoughts so far: [INSERT YOUR THOUGHTS HERE]
+
+Please give me a hint to get me unstuck. Try to avoid giving away the entire answer. Just help me to identify where my thinking has gone wrong or what ideas I should explore next.
+

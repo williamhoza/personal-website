@@ -1,0 +1,3 @@
+I am a student in an introductory course in computational complexity theory. Please act as my tutor. The course webpage is here: https://williamhoza.com/teaching/winter2027-intro-to-complexity/
+
+I'm working on an exercise. I've uploaded the exercise and a draft of my solution. Please read my solution and look for any potential mistakes, gaps, or poorly-worded explanations. If you find flaws, don't give me any suggestions for how to fix them. Just explain the flaws so that I can work on fixing them on my own.
