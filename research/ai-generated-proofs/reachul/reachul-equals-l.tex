@@ -1,0 +1,343 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[left=0.96in,right=0.96in,top=0.92in,bottom=0.92in,headheight=15pt,headsep=15pt,footskip=29pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage{enumitem,xcolor,fancyhdr,titlesec,hyperref}
+\definecolor{ink}{HTML}{103450}
+\definecolor{teal}{HTML}{036F70}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal,pdftitle={Prefix costs and reach-unambiguous computation},pdfauthor={ChatGPT}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{ink}DETERMINISTIC SPACE \enspace$\cdot$\enspace REACH-UNAMBIGUITY}
+\fancyhead[R]{\sffamily\small\color{teal}Research note \enspace / \enspace 14 December 2026}
+\fancyfoot[L]{\small\sffamily\color{ink}Prefix costs and reach-unambiguous computation}
+\fancyfoot[R]{\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\footrulewidth}{0pt}
+\titleformat{\section}{\Large\sffamily\bfseries\color{ink}}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{0pt}{9pt}
+\newcommand{\hd}[1]{\par\smallskip\noindent{\sffamily\bfseries\color{teal}#1}\quad}
+\setlength\parindent{1.1em}
+\setlength\parskip{2.4pt}
+\setlist{leftmargin=1.7em,nosep,topsep=3pt}
+\newcommand{\D}{\mathcal D}
+\newcommand{\ds}{\mathsf{DSPACE}}
+\newcommand{\ru}{\mathsf{ReachUL}}
+\newcommand{\rf}{\mathsf{ReachFewL}}
+\newcommand{\weight}{\mathcal W}
+\newcommand{\size}[1]{\lvert #1\rvert}
+\newcommand{\up}{\mathrm{up}}
+\newcommand{\lo}{\mathrm{lo}}
+\newcommand{\tg}{\mathsf{target}}
+\newcommand{\code}{\mathsf{code}}
+\newcommand{\entry}{\mathsf{start}}
+\newcommand{\done}{\mathsf{end}}
+\newcommand{\fin}{\mathsf{Finish}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\topline}[1]{{\small\sffamily\bfseries\color{teal}#1}\par}
+\newtheorem*{thm}{Theorem}
+\newtheorem*{claim}{Classification lemma}
+\raggedbottom
+\emergencystretch=1.7em
+\newcommand{\cost}{\mathcal S}
+\newcommand{\act}{\mathcal A}
+\newcommand{\B}{B}
+\newcommand{\rad}{\rho}
+\newcommand{\rank}{\mathsf{rank}}
+\begin{document}
+\thispagestyle{plain}
+\topline{COMPLEXITY THEORY \enspace / \enspace PROPOSED PROOF \enspace / \enspace 14 DECEMBER 2026}
+\vspace{8pt}
+{\LARGE\sffamily\bfseries\color{ink}Prefix costs and reach-unambiguous\\[2pt]computation in logarithmic space\par}
+\vspace{9pt}
+\noindent This is a candidate argument. It has not been formally verified. The two main points to scrutinize are the accounting for recursive calls on sparse strings in Sections 7--9 and the reconstruction in Section 10.
+\begin{thm}
+On a directed acyclic multigraph with $N$ vertices and constant in- and outdegrees, suppose that at most $p$ paths lead from a given $s$ to any one vertex. Given $p\ge1$, reachability from $s$ is decidable deterministically in $O(\log(Np+2))$ work bits. In particular
+\[
+ \boxed{\mathsf L=\ru=\rf.}
+\]
+\end{thm}
+
+\hd{Why count prefixes?}
+Count all paths, including the empty one, separately at each vertex. Then the count at $x$ exceeds the sum at its children by one. More generally, maintain a positive amount at each vertex that can be spent while shortcutting its outgoing edges. A vertex that absorbs one child with at least as much to spend can double its own amount. The vertices chosen for elimination can be bypassed in bulk because their integer labels increase strictly on paths within that set. This replaces both the short-scale recursion and the sparse marking step of the preceding approach.
+
+\hd{Example.}
+On a directed chain the first step selects the sole child at every nonsink. Each resulting active edge advances two positions. Iterating the rule doubles the advance at each step, with no need to find a sparse subset of the chain. At a fork only one child is absorbed. Its old continuation is copied while the other branches remain available.
+
+\hd{Why do degrees matter?}
+Shortcutting can concentrate a huge number of paths on a few endpoints. The graph will have auxiliary vertices with two different labels for entering and leaving. They make room for an expensive lookup when it is first created. The labels approach each other as the auxiliary vertices persist, unless the available amount increases. Every step decreases a global weight by a constant factor. Only a linear number of steps in the bit length of the graph parameters is needed.
+
+\hd{Why does the space add up?}
+A port is a string, possibly invalid. Its inverse has the same length. Long strings normally pass through a recursive call in place. Only an exceptional subset is counted and given dense ranks. The extra space for those scans is paid for by a decrease in a potential that depends on both the label difference and the actual length of the string. The distinction between a rank and a literal string is essential even for invalid trials.
+
+\smallskip
+\noindent All logarithms have base two. The algorithm uses very large absolute constants and is intended only for a space bound. Edges are distinguished, including parallel edges.
+
+\newpage
+\section{Two inequalities and the top-level parameters}
+Fix an integer $w\ge 10$ with $2^{w/2}>Np$ and $w=O(\log(Np+2))$. The active graphs are $H_0,H_1,\ldots,H_T$, with $H_0=G$ and $T=10w$. We separately keep a source and a terminal for recovering paths. They are never used to define the active graphs.
+
+\hd{Local and global quantities.}
+Each active vertex $x$ has integer labels $A_x\ge b_x\ge L_x$, with $b_x>0$. Here $A$ is used on arrival and $L$ on departure. Call the vertex \emph{balanced} if all three are equal, and \emph{unbalanced} otherwise. Write
+\[
+ \delta_x=2^{-b_x},\qquad
+ W_x=2^{b_x+(A_x-L_x)/4},\qquad W(H)=\sum_x W_x .
+\]
+For analysis each vertex has an origin in $G$ and a nonnegative value $D_x$ with
+\begin{equation}\label{add}
+ D_x\ \ge\ \delta_x+\sum_{x\to y}D_y,\qquad
+ D_x\ \le\ (1+2^{-8})^i\,D_0(\mathrm{origin}(x))\quad(x\in H_i).
+\end{equation}
+No query uses $D$. Start with all three labels $w$ and $D_0(x)=2^{-w}$ times the number of all paths starting at $x$, including the empty path. This gives (1). For any original vertex reachable from $s$, prepending one fixed path to that vertex shows that its initial count is at most $Np$. In particular
+\[
+ (1+2^{-8})^{10w}Np\,2^{-w}<1.
+\]
+Thus a proposed vertex with $b\le0$ satisfying (1) can be discarded. It cannot have a reachable origin.
+
+\hd{Gap.}
+The gap of $x\to y$ is $g=A_y-L_x$. We maintain $g\ge-32$. We will prove
+\begin{equation}\label{decay}
+ W(H_{i+1})\le 0.86\, W(H_i).
+\end{equation}
+Since $W(H_0)=N2^w<2^{1.5w}$, it follows that $H_T$ is empty. At all stages the labels and gaps of retained vertices have magnitude $O(w)$ by the definition of $W$. The same bound holds for the intermediate labels below. In particular $b<1.5w$ and $A-L<6w$ at retained vertices.
+
+\hd{Ports.}
+In either direction at a vertex, a port is specified by a signed gap, always oriented forward, and a binary string. An attempt either fails in place or moves to the other endpoint, replacing the string by the paired opposite string of equal length. The correspondence is one-to-one, with exactly one successful port per incidence. Fix a large absolute cutoff $J=4096$. At gaps $g\le J$ a fixed number of bits suffices, independent of $w$. For $g>J$ the limit is $O(g)$. Sections 5--9 prove this interface. At stage zero use paired adjacency indices padded to a common constant length.
+
+\newpage
+\section{One step of the graph transformation}
+Write $H=H_i$. Choosing which vertices to retain will use only ports of bounded gap. A balanced vertex has label $a=A=b=L$. Use the following rules simultaneously on the old graph.
+\begin{enumerate}
+\item Retain every unbalanced vertex. It selects no edge.
+\item If a balanced $x$ has an edge to a balanced $y$ of label at most $a_x$, retain $x$ and select the first such edge in a fixed port order.
+\item Of the other balanced vertices, retain $x$ if some edge goes to an unbalanced vertex $y$ with $A_y<a_x-10$. It selects no edge.
+\end{enumerate}
+Call the retained set $S$ and the others $F$. On $F$ the labels strictly increase along edges. Every edge from $F$ has gap at least $-10$.
+
+\hd{Absorbing one child.}
+For $x\in S$ its frontier consists of the edges out of $x$ except any selected edge $e:x\to y$. In place of $e$, include $e$ followed by each old edge from $y$. This uses $y$'s old row even if $y$ itself selects an edge. The intermediate copy of $y$ is private to $e$. In particular a path can end at this copy in the reconstruction step.
+
+A raw edge goes from $x\in S$ along one frontier member and then through $F$ up to the first $z\in S$. It is a nonempty old path. Each possible continuation is used once. The parse from $x$ is unique, since a selected first edge must pass through its private copy. This operation preserves acyclicity. In particular, a public vertex of $S$ can also occur as a private copy on an unrelated shortcut.
+
+\hd{Labels before degree control.}
+Among frontier endpoints with $A\le L_x+1$, let $u$ be the least old $A$. Set $u=+\infty$ if there is no such endpoint. Give the provisional survivor the old origin and the following labels.
+\[
+\begin{array}{ll}
+ x\text{ balanced}&
+ A'_x=a_x-1,\quad L'_x=b'_x=\min(a_x-1,u+10),\\[2pt]
+ x\text{ unbalanced}&
+ b'_x=\min(b_x,u+10),\quad A'_x=\max(b'_x,A_x-1),
+ \quad L'_x=\min(b'_x,L_x+1).
+\end{array}
+\]
+Restricting $u$ to nearby endpoints is important when $b_x$ is far above $L_x$. Still $L'_x\le A+10$ at \emph{every} frontier endpoint, since $L'_x\le L_x+1$. All tests now use only bounded gaps. The selected edge has gap in $[-32,0]$, and any relevant second edge has gap at most $33$.
+
+\hd{Motion bounds.}
+We have $A_x-1\le A'_x\le A_x$, $L'_x\le L_x+1$. Also $L'_x\ge L_x-64$ by the lower gap bound on the one or two frontier edges. For a raw edge, after its frontier member the labels increase on $F$ and the last edge from $F$ loses at most $10$. Consequently $g'=A'_z-L'_x\ge-21$. Omit provisional vertices with $b'\le0$ and all their incident edges, without bypassing them.
+
+\newpage
+\section{Paying for the new labels}
+Write $\epsilon=2^{-8}$ and $\lambda=1+\epsilon$. At a provisional survivor let
+\[
+ D'_x=\lambda D_x-\epsilon\delta_x .
+\]
+This definition is used also to justify the deletion test. Write $\mathcal E_x$ for the frontier and $y$ for the selected child when present. Applying (1) at $x$ and then at the private copy, if used, gives
+\[
+ D'_x\ \ge\ \delta_x+
+   \mathbf 1_{\mathrm{selected}}\lambda\delta_y+
+   \lambda\sum_{e\in\mathcal E_x} D_{\mathrm{end}(e)}.
+\]
+The first two terms cover the doubling when $y$ is selected, and always cover the old cost. An improvement to $u+10$ can use $2^{-10}\delta_v$ at an endpoint $v$ attaining $u$, since $b_v\le A_v$. For a balanced vertex retained by rule 3, $u+10\le a_x-1$, so this also pays for its doubling.
+
+\hd{Reserves on raw edges.}
+After paying $\delta'_x$, at every frontier endpoint $v$ at least $\lambda D_v-2^{-10}\delta_v$ is available. For $v\in S$ this equals $D'_v+3\cdot 2^{-10}\delta_v$. For $v\in F$ it covers $\lambda$ times the sum of all the successor values. Iterating through $F$ gives
+\begin{equation}\label{reserve}
+ D'_x\ \ge\ \delta'_x+
+ \sum_{\text{raw }x\to z}\bigl(D'_z+3\cdot 2^{-10}\delta_z\bigr).
+\end{equation}
+Here $\delta_z$ on the right is the \emph{old} cost. Dropping edges only decreases the sum. We will need a reserve in terms of the new arrival $q=A'_z$. Since $q\ge A_z-1$, each raw edge has at least $3\cdot 2^{-11}2^{-q}$ in reserve. Notice that the proof does not charge a shared old child against a global pool. Inequality (1) is applied separately in each row.
+
+\hd{Weight decrease.}
+At a balanced survivor, $b'_x\le A'_x=a_x-1$ and $L'_x=b'_x$, so the new weight is at most half the old. At an unbalanced vertex put $v=b_x-b'_x\ge0$. If $v=0$, the nonzero integer width $A_x-L_x$ drops by at least one. If $v\ge1$, then $L_x-L'_x\le v$, and the logarithm of the weight decreases by at least $3v/4$. Thus the provisional weight $W'$ is at most $2^{-1/4}W(H)$. This leaves room in (2) for a small number of additional vertices.
+
+\hd{A role for the two labels.}
+A large improvement to the actual cost can occur with little change to $A$. This prevents an expensive old edge from suddenly needing a short description. An unbalanced vertex with $L$ much smaller than $b$ can wait until an outgoing endpoint becomes visible before improving $b$.
+
+\newpage
+\section{Controlling the expensive edges}
+The next operation works for \emph{any} chosen subset of raw edges. Call them the edges to be counted. Section 6 will specify the subset by the local syntax of each edge. Leave all other raw edges untouched. For each gap $g$ independently set $d=\max(J,g)$ and write
+\[
+ p=L'_x,\qquad q=A'_z=p+g
+\]
+for a raw edge $x\to z$. In this section $p$ is a local label. It is unrelated to the input path bound.
+
+\hd{Large outgoing groups.}
+At each $x$ with more than $2^{40d}$ edges to be counted of this gap, route just those edges through a common new vertex $v$ of origin that of $x$. Use
+\[
+ A_v=p+10d,\qquad b_v=L_v=q-20d.
+\]
+There is one link $x\to v$ of gap $10d$, then an edge $v\to z$ of gap $20d$ for each member. Set $D'_v=\delta_v+\sum D'_z$, counting members. The aggregate reserve in (3) covers $\delta_v=2^{20d-q}$, so (1) holds at $x$ and $v$, including $D'_v\le D'_x$. If $b_v\le0$, discard the entire group and its link. Remove all groups handled here from further processing.
+
+\hd{Large incoming groups.}
+At each $z$ with more than $2^{100d}$ remaining edges to be counted of gap $g$, route these through one new vertex $v$ of origin that of $z$. Set
+\[
+ A_v=q+10d,\qquad b_v=q+12,\qquad L_v=q-10d.
+\]
+Each member becomes $x\to v$ of gap $g+10d$, followed by the common link $v\to z$ of gap $10d$. Put $D'_v=D'_z+\delta_v$. This uses $2^{-q-12}$ per member, covered by (3), and $\delta_v\le\epsilon\delta_z$, so $D'_v\le\lambda D_z$. All other edges stay direct. New vertices have just the indicated incidences. There is no recursion of this grouping within a step.
+
+\hd{Paying for all groups.}
+For each $g$ the outgoing vertices cost at most $2^{-11d}W'$ in total, by substitution and $W'_x\ge2^p$. For the incoming vertices, fix $q$. The remaining edge count at $q$ is at most $2^{40d}\sum_{x:L'_x=q-g}W'_x\,2^{g-q}$. Divide by $2^{100d}$ and charge $2^{q+12+5d}$ per new vertex. Summing over $q$ costs at most $2^{12-54d}W'$. Summing both bounds over $g\ge-32$ costs less than $0.001 W'$, proving (2). The grouped graph is acyclic, since passing through a new vertex just realizes a raw edge. The large gaps on \emph{both} sides of every group will pay for finding out whether the group exists.
+
+\newpage
+\section{Raw strings for paths through the eliminated set}
+We now construct the ports inductively. A raw edge uses a sequence of old edges. All intermediate vertices have $A=L$, including the possible private copy. The only nonpositive gaps can be on the optional selected edge, the next edge, and the final edge. The selected edge loses at most $32$, the frontier's last edge at most $32$, and the last edge from $F$ at most $10$. If $g$ is the new gap, the sum of the old signed gaps is
+\[
+  A_z-L_x=g+(A_z-A'_z)+(L'_x-L_x)\le g+2.
+\]
+Thus the sum of all \emph{positive} old gaps is at most $g+76$. The number of edges is at most $g+79$. These bounds include the case of a direct edge.
+
+\hd{Format.}
+Call old edges with gap $>J$ wide. Assume inductively that smaller gaps have fixed-size ports of $M$ bits. A wide port of gap $r$ has a string of length at most
+\[
+ P(r)=C\bigl(r-1024-\lfloor\log r\rfloor\bigr)
+\]
+where $C$ is a sufficiently large fixed integer chosen after $M$. The gap is a parameter of the port. The raw string describes the old path, in forward order in both directions. Include a flag for the private copy. Mark the largest wide gap, breaking ties by the first occurrence in forward order, if any. For $m$ wide edges of gaps $r_1,\ldots,r_m$ write $r_1$ for this distinguished gap for purposes of estimates. Set
+\[
+ R=g+76-\sum_{j=1}^m r_j\ \ge0.
+\]
+There are at most $R+3$ nonwide edges. The following fields suffice.
+\begin{itemize}
+\item Store the edge types in sequence with an end marker, including the distinguished position. Give each nonwide slot its signed gap in a fixed field and its $M$ bits.
+\item If $m>0$, store $R$ in unary, and store the gaps and string lengths of all \emph{other} wide slots by self-delimiting binary integers. For example, prefix an integer's binary expansion by its bit length in unary.
+\item Append the wide strings in order. Infer the distinguished gap by subtraction and its length from the remaining total length. The two orientations use the same fields, with port data in the queried direction.
+\end{itemize}
+Use unique encodings, checked before executing any move. The metadata, nonwide data and a constant number of type bits have total length at most
+\begin{equation}\label{meta}
+ H\le K\left(R+m+1+\sum_{j=2}^m\lfloor\log r_j\rfloor\right),
+\end{equation}
+where $K=O(M+\log C+\log J+1)$. Choose $C$ large enough that $K\le C/1000$ and $C\ge10^5$. These choices are independent of the input.
+
+\newpage
+\section{Which strings need counting?}
+Include in the raw length $\ell$ a fixed tag for the literal format. Use this same tag in all raw trials, independent of the subsequent grouping. In either direction count every raw edge with $g\le J$. For $g>J$ count \emph{only} those with $\ell>P(g)$. These tests are symmetric. We give the estimates that make the restriction to this subset useful.
+
+\hd{Overflow lemma.}
+For $g>J$, if a string needs counting, it has exactly one wide slot, with gap $r$ and length $l$ satisfying
+\begin{equation}\label{near}
+ g-200\le r\le g+76,\qquad l\ge P(g)-C.
+\end{equation}
+In fact $\ell\le C(g+77)$ for all raw strings, with this last bound valid also at $g\le J$.
+
+\smallskip\noindent
+To check this, put $f(t)=\lfloor\log t\rfloor$. If $m=0$ use (4) directly. Otherwise
+\[
+ P(g)-\sum_j P(r_j)=
+ C\left(R-76+1024(m-1)+\sum_j f(r_j)-f(g)\right).
+\]
+Since $g\le mr_1+R$ and $r_1>4096$, we have
+$f(g)-f(r_1)\le m+2+R/4$. For $m\ge2$, or $m=1$ and $R\ge200$, the last display dominates (4). In the remaining case $H<C$, giving (5). The bound on $\ell$ follows also by adding (4) to $\sum P(r_j)$, using $K\le C/1000$. The same addition, omitting one slot's actual string, gives for every wide slot $j$
+\begin{equation}\label{side}
+ 0\le \ell-l_j\le 2C(g-r_j+80).
+\end{equation}
+For a nondistinguished slot this uses $f(r_j)\le r_1$, paid from the extra factor of two. For the distinguished slot all logarithms in (4) can be charged to the other slots.
+
+\hd{Resulting port formats.}
+A wide uncounted edge keeps the literal raw string. A counted edge left direct uses its dense rank at the queried end among the counted edges left direct at this gap. Both ranks use exactly $100d+1$ bits before tags and any padding. A rerouted member carries the original raw string, with its original gap and type. A common link needs only its type and original gap. Use self-delimiting binary for the original gap and require canonical padding throughout. At $g\le J$ the direct ranks plus tags fit a fixed $M$, for example $M=200J$ enlarged if needed for the initial graph. Each new link or rerouted member has gap $G\ge9d$. Its total length is at most $2Cd$ by the bound on $\ell$, so fits $P(G)$. All direct ranks at wide gaps also fit $P(g)$. Thus the choice of $M$ is independent of $C$.
+
+\newpage
+\section{Paired trials, including failures}
+We spell out the implementation. There is one mutable vertex name. The direction, gap, length and string specify the query. All moves, including trials used inside scans, must be undoable from their outputs. There is no instruction to save an old vertex in a recursive frame. At level zero ordinary input scans use $O(w)$ shared work bits. The graph level is an implicit part of every request.
+
+\hd{Determining survivors.}
+On a given old vertex, test for balance from its name. All selection and label updates of Section 2 use old gaps between $-32$ and $33$. Try every port at these gaps, inspecting the other name and undoing the move. At the private copy use the sum of the first and second gaps to test the frontier, since the copy is balanced. Keep only the selected port if any, and $u-L_x$, either absent or in $[-64,1]$. From these facts and the old labels one knows the new labels, deletion and type. This operation has only a constant nesting of scans above old moves. In particular it does not use any trial of a new raw string.
+
+\hd{Validating a raw string.}
+Strip the provisional tag at the starting end. Require at least one slot, and at least two for a private copy. Check the shape in Section 5, including (4), (6), all length limits and the sum of positive gaps bound. Require the unique representation of every field. A parsed integer exceeding a syntactic bound can be rejected during parsing, before it is used. Use the ports successively, from right to left in reverse. Replace every successful slot by the opposite string in place. Check that the ends are surviving $S$ vertices, that the indicated private edge is exactly the selected one if used, and that all other interiors are in $F$. When no copy is indicated ensure the first edge was not selected. In forward travel, test selection before taking the first edge. In reverse the old move into the starting tail of a selected edge returns exactly the forward port to check. A selected edge always has bounded gap. The copy's outgoing edge is unrestricted.
+
+The sum of slot gaps, plus $(A'_z-A_z)+(L_x-L'_x)$, must equal $g$. The two corrections are bounded constants and can be obtained at their respective ends. On success attach the other provisional tag. On failure undo completed moves in reverse execution order using their opposite slots and restore the initial tag. Invalid syntax, missing ports and false membership tests all leave the input unchanged. Every raw edge has exactly one successful description from each end by the deterministic parse, the unique syntax and induction on old ports.
+
+\hd{Counting and inverting.}
+Order raw strings by length and then lexicographically at each end. Counted trials are restricted \emph{before} moving, to short-gap strings or overlength strings at the specified gap. Test the outgoing count by raw trials alone. In the incoming test, filter each successful trial by the outgoing test at its other end. All scans undo their trials. For a direct rank select among counted trials passing both tests for staying direct, then count up to the opposite raw string at the other end under the same filter. A missing rank fails in place. These are fixed-depth combinations of raw trials. No test for group membership examines a rank of this same step. In particular a literal uncounted string never checks the sizes of groups at its endpoints.
+
+\newpage
+\section{Moving through additional vertices and naming them}
+A new group vertex is named by its old owner ($x$ for outgoing and $z$ for incoming), type and original gap $g$. There is at most one of each such type per owner and gap. Its parameters are determined by the provisional labels of its owner and $g$. For raw trials the name can therefore be converted to the owner's provisional name and back. A continuation of a name means taking the provisional survivor, even when its labels differ.
+
+\hd{Links and members.}
+At a newly created group vertex reject inconsistent incidence types and gaps before stripping its tag. Before \emph{any} old move, raw trial or count on a proposed link or member, check $g\ge-32$, $d=\max(J,g)$, the exact formula for $G$ from Section 4, and length at most $2Cd$. Thus $G\ge9d$. Require counted syntax on a member. Reject wrong tags or lengths for direct ports just as early. A link moves between the two names of the same owner, checking the relevant count and deletion. For a rerouted member convert to the provisional owner if necessary, try its raw string, and check at the corresponding ends that the group and orientation are the asserted ones. Undo on failure. For an incoming group also check that the raw edge was not taken by an outgoing group. From either end check the original gap, the actual new gap and the counted-string condition. The validations leave one representation per incidence and preserve length. A common link represents just one edge regardless of group size.
+
+\hd{Storing labels.}
+After the original name, store chronological tags. A continuation tag uses only a finite alphabet. It records the choice of rule and the bounded relative value $u-L_x$ or its absence. The three labels can be recovered by replay of the formulas with shared scratch. In particular no absolute integer needs to be stored in any continuation tag even when $b$ changes greatly. A birth tag includes the owner's finite continuation tag for that same step, the type and $O(1+d)$ bits for the original gap. Thus replay of a name needs no graph calls. All tags on a current vertex are genuine. A trial creates a tag only after it has checked the corresponding move or group. Temporary conversions to provisional names refer to the underlying survivor.
+
+\hd{Total cost of birth tags.}
+At creation every incident gap is at least $9d$ and the width $A-L$ is at least $20d$. While the vertex continues, the width drops by at most two per step. If the old vertex is still unbalanced, any new incident raw edge uses an old incidence there, because the vertex is retained and selects nothing. Its gap is at least the old incidence gap minus $76$, by Section 5. A replacement group link there has gap at least the raw gap, as does a rerouted member. Hence if two consecutive births in a name have scales $d_j,d_{j+1}$ separated by $t$ steps, we have
+\[
+ 9d_j\le d_{j+1}+100t.
+\]
+Indeed when the vertex becomes balanced first, already $2t\ge20d_j$. Summing and using that the last birth scale is $O(w)$ shows $\sum_j d_j=O(w)$. The one name occupies $O(w)$ bits, including during partial moves. Stripping a birth tag for an incident trial only occurs at a gap paying for that tag.
+
+\newpage
+\section{Space for nested trials}
+We give details of the space bound since merely bounding the size of one string at a time would not suffice. For a port request with gap $g$, string length $l$, put
+\[
+ \Psi(g,l)=4Cg-l \quad(g>J),\qquad \Psi(g,l)=0\quad(g\le J).
+\]
+Reject out-of-range arguments before descent. The bound on the stack above the one vertex and shared scratch at level $i$ will be $c_1 i+c_2\Psi(g,l)+O(1)$, for sufficiently large absolute constants. We include the port buffer itself. We check successive edges on any active chain of calls. Fixed-depth operations between calls to the preceding graph are included in the charges.
+
+\hd{Literal string.}
+Suppose that a raw slot of gap $r>J$ and length $l'$ is being tried or undone in an uncounted move. Put $e=g-r$, so $e\ge-76$. The slot is passed in place. The other fields and slots take $l-l'$ bits. By (6),
+\[
+ \Psi(g,l)-\Psi(r,l')=4Ce-(l-l')\ge(l-l')-320C .
+\]
+This difference is also at least $2Ce-160C$. The caller may keep the signed difference $e$, the difference of lengths and all its other slots with their boundaries, spending $O(1+l-l'+|e|)$ bits. The inequality pays for this up to an absolute additive constant. For a bounded slot or a local survivor test the entire $O(g+1)$ caller fits in its potential plus a constant.
+
+\hd{Counted and rerouted strings.}
+A rank scan at gap $g>J$ has $l\le100g+O(1)$ including tags. Every wide old call inside a counted raw trial has $r\le g+76$ and $l'\ge P(g)-C$ by (5), even on malformed data, since these bounds can be checked syntactically. The potential drop is at least $P(g)-C-304C-l=\Omega(Cg)$. This pays for $O(Cg)$ bits of scans, including port copies. Calls testing survivor labels use only bounded old gaps. If the new request is a link or rerouted member of gap $G\ge9d$, then $l\le2Cd$ and every old gap used is at most $d+76$. The drop is again $\Omega(CG)$. Calls at $g\le J$ may use old gaps up to $J+76$, an absolute constant. They cost only an absolute additive constant in this comparison.
+
+\hd{Machine implementation.}
+Use self-delimiting stack frames on a work tape. One buffer holds the current request. Split off its other slots and local data onto the stack on an in-place descent, and concatenate again on return. Save the slot position by marking the cut, and retain the finite execution phase. Restore the outer gap and length by adding the saved differences. There is no saved address, absolute phase number or copy of the slot being tried. Since slot lengths are unchanged, a scan can recover the position of the next slot after each return. The current graph level decreases by one on each old-graph call and increases by one on return. Parsing, locating cuts and replaying tags use shared scratch, released before every descent. Thus the above bounds telescope. At depth at most $T$, all graphs can be queried in $O(w)$ space. This also covers invalid queries from the final enumeration, whose gaps are written in unary.
+
+\newpage
+\section{Recovering an original path}
+Add an external source with an empty edge into $s$ and an external terminal with an empty edge from the target. A phase acts on this augmented graph as follows. Source edges enter the old public vertices. At retained vertices use the private-copy rule of Section 2, including a copy of any edge to the terminal at the selected child. Bypass $F$ by all possible paths through it. Source edges now end at provisional survivors or at the terminal. Edges to the terminal leave provisional survivors or the source. Keep finished source-to-terminal edges. Apply all deletions and groupings, using new groups only on active-to-active edges.
+
+Each common link has empty projection at its owner. Its member edges inherit their full raw projections. Every augmented path projects to an original path. Private copies duplicate just the old continuation after a selected edge. Bypassing cuts at consecutive remaining public vertices. Sharing a link on one side of a group vertex preserves the individual edge choices on the other side. No deletion loses a path from the source, since every visited origin lies on its projection, and by (1) every deleted vertex has unreachable origin. This applies also to an outgoing group discarded at birth. Thus when the active graph is empty, the desired answer is exactly whether a finished edge exists.
+
+\hd{A forward certificate for one finished edge.}
+Enumerate the first finishing step $i+1$ and the following records deterministically. This uses active ports, name conversions and the bounded survivor tests.
+\begin{enumerate}
+\item Start at $s$. For $j=0,\ldots,i-1$, extend a source edge. If its current endpoint is retained, go straight to its provisional continuation. Otherwise travel in $F$ up to the first retained vertex and take its provisional continuation. Require survival in both cases.
+\item At level $i$ follow a path entirely in $F$, possibly empty, to the tail of the preceding terminal edge. Both ends must be in $F$.
+\item For $j=i-1,\ldots,0$ expand a terminal edge. Undo the provisional continuation, rejecting any new group vertex. From its old owner one may use its old terminal edge immediately. One may instead take the selected edge to the private copy and finish there. Otherwise follow one frontier member into $F$ and stay in $F$ until the old terminal edge. The next record verifies the assertion of such a terminal edge. At level zero require the original target.
+\end{enumerate}
+The initial and final records at each level describe the two arms of the same augmented path. Their allowed forms follow by induction from the update above. In particular, arrival at a private copy is never treated as arrival at a public retained vertex. On any failed guess reset to $s$. There is no need for inverse ranks of terminal edges or for expansion of an active edge into its original path.
+
+\newpage
+\section{Length of the certificate and conclusion}
+Use one record delimiter per phase and per edge. Encode each signed gap in unary and the port with a length prefix. The bit cost per edge is at most a fixed constant times $1+\max(0,g)$, also for a wide port. Let $v$ and $z$ denote the start and end of a record in the order in which it is read.
+
+\hd{Ascending arm.}
+For a record taking level $j$ to level $j+1$ the cost is at most a constant times
+\[
+ A_{j+1}(z)-A_j(v)+100.
+\]
+Indeed a nonempty old path starts in $F$ and increases strictly except for its last step, whose gap is at least $-10$. The new arrival loses at most one. For an immediate continuation the same inequality holds.
+
+\hd{Descending arm.}
+A record from level $j+1$ to level $j$ costs at most a constant times
+\[
+ L_j(z)-L_{j+1}(v)+200.
+\]
+Only the selected edge and the last edge of the frontier member may have nonpositive gap, both at least $-32$. All interior vertices are balanced. In the case of stopping at the private copy the old endpoint is balanced as well. The departure label rises by at most one under a step. These facts give the bound also for immediate termination at the owner.
+
+\hd{Total.}
+Both sums telescope. The turning path in $F$ costs $O(w)$ by strict increase. Thus every finished edge has a description in $O(w)$ bits. Scan all strings up to this linear bound and reject invalid records. The constants can be taken directly from the format, for example by charging each edge at most $10(C+M+100)$ times its positive gap plus that same constant, and using the preceding two displays. The current name, certificate, port buffer, stack and scratch use $O(w)$ work bits in total. The construction is uniform. No step needs an oracle for the path bound at intermediate vertices.
+
+\hd{Machines and arbitrary degrees.}
+An arbitrary explicitly given DAG can first be made bounded-degree by replacing each vertex with an incoming merge tree, a central vertex and an outgoing branching tree. Each original incidence has a unique route. The number of paths from the designated center to any new vertex is bounded by the corresponding original bound. For simple graphs the size increase is polynomial, and the tree ports are computable by input scans in logspace.
+
+A reach-few logspace machine has a polynomial path bound to each configuration. A repeatable reachable cycle would violate that bound. Layer configurations by time up to their polynomial count, retain distinct transitions, and test accepting configurations in turn. These layered graphs and their bounded-degree versions have logspace adjacency procedures, and $w=O(\log n)$. This gives $\rf\subseteq\mathsf L$. The reverse inclusions $\mathsf L\subseteq\ru\subseteq\rf$ are immediate.
+
+\smallskip
+{\small\noindent\textbf{Provenance.} This proposed proof grew out of the supplied \emph{Deterministic space for reach-unambiguous computation} and the earlier notes on weighted recursion and many-stage elimination. It keeps paired moves and arrival/departure labels. Its path-counting and port arguments are given here independently of those earlier proposed bounds.}
+\end{document}

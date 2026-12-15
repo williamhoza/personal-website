@@ -1,0 +1,250 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[left=0.96in,right=0.96in,top=0.92in,bottom=0.92in,headheight=15pt,headsep=15pt,footskip=29pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage{enumitem,xcolor,fancyhdr,titlesec,hyperref}
+\definecolor{ink}{HTML}{103450}
+\definecolor{teal}{HTML}{036F70}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal,pdftitle={A weighted recursion for reach-unambiguous computation},pdfauthor={ChatGPT}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{ink}DETERMINISTIC SPACE \enspace$\cdot$\enspace REACH-UNAMBIGUITY}
+\fancyhead[R]{\sffamily\small\color{teal}Research note \enspace / \enspace 14 December 2026}
+\fancyfoot[L]{\small\sffamily\color{ink}A weighted recursion for reach-unambiguous computation}
+\fancyfoot[R]{\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\footrulewidth}{0pt}
+\titleformat{\section}{\Large\sffamily\bfseries\color{ink}}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{0pt}{9pt}
+\newcommand{\hd}[1]{\par\smallskip\noindent{\sffamily\bfseries\color{teal}#1}\quad}
+\setlength\parindent{1.1em}
+\setlength\parskip{2.4pt}
+\setlist{leftmargin=1.7em,nosep,topsep=3pt}
+\newcommand{\D}{\mathcal D}
+\newcommand{\ds}{\mathsf{DSPACE}}
+\newcommand{\ru}{\mathsf{ReachUL}}
+\newcommand{\rf}{\mathsf{ReachFewL}}
+\newcommand{\weight}{\mathcal W}
+\newcommand{\size}[1]{\lvert #1\rvert}
+\newcommand{\up}{\mathrm{up}}
+\newcommand{\lo}{\mathrm{lo}}
+\newcommand{\tg}{\mathsf{target}}
+\newcommand{\code}{\mathsf{code}}
+\newcommand{\entry}{\mathsf{start}}
+\newcommand{\done}{\mathsf{end}}
+\newcommand{\fin}{\mathsf{Finish}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\topline}[1]{{\small\sffamily\bfseries\color{teal}#1}\par}
+\newtheorem*{thm}{Theorem}
+\newtheorem*{claim}{Classification lemma}
+\raggedbottom
+\emergencystretch=1.7em
+\begin{document}
+\thispagestyle{plain}
+\topline{COMPLEXITY THEORY \enspace / \enspace RESEARCH NOTE \enspace / \enspace 14 DECEMBER 2026}
+\vspace{8pt}
+{\LARGE\sffamily\bfseries\color{ink}A weighted recursion for\\[2pt]reach-unambiguous computation\par}
+\vspace{8pt}
+\noindent This note proposes an improvement to the $\smash{w\,2^{O(\sqrt{\log w})}}$ bound in the supplied manuscript [1]. The argument uses its in-place path lists and sparse marks. The new steps are a weighted recursion, a short description of a sequence of path segments, and an inverse traversal adapted from [2].
+\begin{thm}
+Let $H$ be a simple $N$-vertex DAG with at most $p$ paths from $s$ to each vertex. Given $p\ge1$, deterministic reachability from $s$ uses $O(w\log w)$ work bits for $w=\Theta(\log(Np+2))$. In particular,
+\[
+\boxed{\quad \ru,\ \rf\ \subseteq\ \ds\bigl(O(\log n\,\log\log n)\bigr).\quad}
+\]
+\end{thm}
+\noindent All logarithms have base two. Empty paths count. Intermediate graphs can have parallel arcs. There is no assumption on paths starting at unreachable vertices.
+
+\hd{The change in the recursion.}
+In [1], a grid tightens an exceptional-set budget in one direction and raises a certification threshold in the other. A chain across the grid can pay for $2B$ calls at scale $k/B$. Here every vertex carries a lower bound on its own number of continuations. A first group of calls, all on restrictions of the same graph, probes different thresholds. A single subsequent call uses the resulting lower bounds jointly. For space above input access, the resulting recurrence is
+\[
+ S(k)\ \le\ 2S\bigl(\ceil{k/2}+4\ceil{\sqrt k}\bigr)+O(k).
+\]
+The main difficulty is the additive term. A path may use $\Theta(\sqrt k)$ different lists, each with $O(k)$-bit ranks. Sections 4--5 explain how to avoid storing all those ranks.
+
+\hd{Weighted problem.}
+Write $K=2^k$. Vertex names have $w$ bits. The input consists of a DAG $G$, with both degrees at most $K^3$, and integers $1\le a(x)\le k$. For the analysis let $D$ be any function satisfying
+\begin{equation}\label{eq:D}
+ D(x)\ge 2^{-a(x)},\qquad D(x)\ge\sum_{x\to y}D(y).
+\end{equation}
+The algorithm never queries $D$. The integer $a(x)$ measures how many doublings the given lower bound needs to reach $1$. The second inequality implies that for any prefix-free family of paths from $x$, the sum of $D$ at their endpoints, with multiplicities, is at most $D(x)$. This follows by induction on their prefix tree. Put $\weight=\sum_x2^{a(x)}$.
+
+\begin{claim}
+At the scales specified in Section 7, one can supply a partition $(P,Q,U)$ and the lists of all paths in $G[U]$ such that
+\[
+ |P|\le\weight/K,\qquad D|_Q\ge1,\qquad E_G(U,Q)=\varnothing.
+\]
+Each forward or backward list has at most $K^{44}$ paths. All queries cost $S(k)$ bits above input access, with one shared vertex register.
+\end{claim}
+\noindent The guarantee holds for every $D$ satisfying \eqref{eq:D}. In particular, a vertex in $P$ need not have any large number of continuations.
+
+\newpage
+\section{Local operations on paths}
+\hd{Access model.}
+A query starts at the vertex in the shared register. An arc is specified by direction and port, numbered consecutively at that vertex. A move replaces the register by the other endpoint and returns the opposite port of that same arc. An invalid move fails in place. A label or a numerical query leaves the register unchanged. We use the same interface for a list of paths, with ports called ranks. Two further operations give a path's length and its port at a specified position, in the direction of travel. An invalid query fails in place. The graph need not provide a vertex enumeration.
+
+Before calling an operation on a restriction, check membership at the current vertex. Outside the restriction a membership query is false and a list is empty. Reject ranks and positions exceeding a smaller procedure's advertised bounds before passing the argument to it. All these checks can use the caller's registers.
+
+Throughout a scale, a fixed number of nested scans of lists of size and path length $2^{O(k)}$ costs $O(k)$ bits above the most expensive invoked procedure. This convention allows different absolute constants for intermediate lists. Only the largest active subcall counts, since the scans make their calls one at a time. The operations below follow [1, Sections 3--4 of the original draft].
+
+\hd{Ranking and concatenation.}
+Suppose descriptions in both directions have $O(k)$ bits, with exactly one valid description per path in each direction. Suppose a trial either fails in place or moves and gives the reverse description. To select a rank, scan descriptions in order, undoing successful trials. On the desired success, use its reverse description to find the opposite rank by a scan at the other end. This also works when descriptors encode empty paths. For a constant number of pieces with unique split points, use their ranks as the description. On failure undo completed pieces in reverse order. On success the returned ranks describe the reverse traversal. Lengths add, and positions are found by scanning pieces. Store the finite choice of route as part of the description.
+
+\hd{Filtering.}
+For a family closed under subpaths, find a desired prefix rank by scanning the list at the starting vertex for the correct length and port sequence. A port sequence from a given start specifies the actual arcs, including parallel arcs. Moving along a prefix and undoing it lets us test membership at any position of a path. To restrict to an induced subgraph, retain paths passing every test and rank the retained descriptions. This uses only the unfiltered list and the membership test. An arc list of excursions through an eliminated set can instead be filtered directly on its constituent pieces.
+
+\hd{Expansion.}
+If a compressed arc has a list description in the original graph, moving along a compressed path already moves to the correct original endpoint. For lengths or positions, scan the compressed path. At each position move along its compressed prefix, inspect the next arc's expansion using its port, and undo the prefix. This requires subpath closure only of the compressed path list. The relative order of its entries is unchanged.
+
+\hd{Closing a certificate set.}
+Suppose $P,Q$ have been set aside and certified, respectively, and complete lists are given on the remaining set $A$. Add to $Q$ all $x\in A$ with a path inside $A$ followed by one arc into the old $Q$. The condition propagates backwards through $A$, so no arc goes from the remaining vertices to the enlarged $Q$. Soundness follows from \eqref{eq:D}. The operation is a scan of paths and outgoing arcs, followed by filtering. It works at any common certification threshold.
+
+\hd{Where these rules stop.}
+They give $O(k)$ additional space for a constant number of pieces. For an unbounded number of pieces we will use a different argument. In particular, a short description in the forward direction alone does not give the in-place failure guarantee required for ranking.
+
+\newpage
+\section{Trimming lists and starting the induction}
+\hd{Sparse marks, following [1].}
+Assume $K\ge\max(16,w)$. In a subgraph $J$ suppose the tree of paths from each vertex, stopped at a sink or at length $K^{30}$, has fewer than $K$ leaves. Given lists up to that cutoff, we can mark at most $|J|/K^6$ vertices so that no path of length $K^{30}$ survives. Here and below $|J|$ counts vertices.
+
+Let $d=K^6$, and give each vertex of outdegree one its unique successor. Use a prime $K^7<q<2K^7$ and view the name of $v$ as the coefficients of a polynomial $g_v$ of degree below $w$ over $\mathbb F_q$. Take the least $\alpha$ distinguishing $g_v$ from the polynomials of all of its next $d$ existing successors by evaluation. Fewer than $dw\le K^7$ points are forbidden. The color $(\alpha,g_v(\alpha))$ differs from the colors of those successors.
+
+Mark $v$ if its color is strictly smaller than those of its next $d$ existing successors and if some length-$d$ successor path into $v$ has all earlier colors strictly larger. Such witnessing paths for distinct marks are disjoint. After a shared vertex they would follow the same successors, and the two tests would give opposite comparisons between the marks. Any successor run of length $2d(q^2+1)$ contains a mark. Start at its middle and move to a smaller color within $d$ positions in either direction until impossible. Fewer than $q^2$ moves suffice, leaving both windows intact. A path of length $K^{30}$ has fewer than $K$ branching departures since each gives a separate leaf. Its at most $K$ successor runs cannot all avoid marks, since $K+2Kd(q^2+1)<K^{30}$.
+
+All tests use $O(k)$ extra bits. Use trial division for $q$, evaluate names one bit at a time, and scan path lists and prefixes to test successor runs in either direction. The nesting of scans has constant depth.
+
+\hd{Completion.}
+Suppose complete lists of size $2^{O(k)}$ are supplied on $A=V(G)\setminus(P\cup Q)$, with $D|_Q\ge1$. Certify the backward closure described in Section 1 and also all vertices with at least $K$ paths to sinks of $G[A]$. Compute both tests in the old $A$. The latter test is sound by the prefix-free inequality and $D\ge1/K$. It too propagates backwards. In the remainder put the sparse marks into $P$, then set aside vertices with more than $K^{44}$ incoming paths in the unmarked remainder. Every truncated leaf family in a restriction extends injectively to sink paths in the original $A$. Thus the marks apply and each forward list after marking has size at most $K(K^{30}+1)\le K^{32}$. Double counting bounds the number of excessive incoming lists by $|G|/K^{12}$. Completion adds at most $2|G|/K^6$ to $P$ and costs $O(k)$ extra bits.
+
+\hd{Base case.}
+Starting with the arcs and empty paths, double a length cutoff from $1$ to $K^{30}$, splitting after the old cutoff or at the end if earlier. After each doubling, certify and delete vertices with at least $K$ truncated leaves. Delete to $P$ vertices with more than $K^{44}$ remaining incoming paths up to this cutoff. As above, the forward lists after certification have size at most $K^{32}$, so each round deletes at most $|G|/K^{12}$ to $P$. At the end mark, delete marks to $P$, and close $Q$. The lists are now complete. Each of the $30k$ rounds uses only the previous lists and a constant number of local operations, giving cost $O(k^2)$ and $|P|\le(30k/K^{12}+K^{-6})|G|\le\weight/K$.
+
+\newpage
+\section{One group of calls at different thresholds}
+For a nonbase scale $k$ put
+\[
+ s_0=\ceil{\sqrt k},\quad h=\ceil{k/2}+4s_0,\quad
+ M=2^h,\quad m=\ceil{h/s_0},\quad d_i=\max(h-i s_0,0)\quad(0\le i\le m).
+\]
+Thus $d_0=h$ and $d_m=0$. The certification thresholds $2^{-d_i}$ increase to $1$. Assume the classification lemma at $h$. The following operation lets us preprocess the degrees and deficits before a call.
+
+\hd{Preparing a smaller call.}
+On any DAG with paired ports, degrees $2^{O(k)}$, a function $D$ satisfying the sum inequality in (1), and given integer deficits $b(x)$ with $D(x)\ge 2^{-b(x)}$, seek a certificate at $1$. Here $|b(x)|=O(k)$. Put $b\le0$ directly in $Q$ and $b>h$ in $P$. In the graph induced by $1\le b\le h$, certify vertices with at least $M$ outgoing arcs. In the remainder set aside vertices with indegree exceeding $M^3$. There are at most $|A|/M^2$ of these, where $A$ is the set with $1\le b\le h$, by summing outdegrees after the previous deletion.
+
+Apply the scale-$h$ solver on what remains with deficits $b$. Unite the corresponding sets, then close $Q$ through the kept vertices as in Section 1. The resulting lists have size at most $M^{44}$ in both directions. The total number set aside is bounded by
+\begin{equation}\label{eq:prep}
+ \frac{2}{M}\sum_x 2^{b(x)} .
+\end{equation}
+Indeed the vertices with $b>h$ pay for themselves, and the two losses on $A$ are bounded by $|A|/M^2$ and $\sum_{x\in A}2^{b(x)}/M$. Port restrictions use scans and ranking. Path positions in the restricted graph can be translated back to ports of the supplied graph by expansion. This operation costs $S(h)+O(k)$ above the supplied ports and deficits.
+
+\hd{The first group.}
+For each $i$ use this operation on the original $G$, with analysis function $2^{d_i}D$ and deficits $a(x)-d_i$. Write the answers as $(P_i,Q_i,U_i)$. Thus
+\begin{equation}\label{eq:first}
+ |P_i|\le 2\weight\,2^{-h-d_i},\qquad
+ D|_{Q_i}\ge 2^{-d_i},\qquad E_G(U_i,Q_i)=\varnothing .
+\end{equation}
+No call in this group uses another call's answers. A scan over $i$ therefore costs only $S(h)+O(k)$ above the original input access.
+
+\hd{First departure from the certified sets.}
+If $x$ belongs to every $Q_i$, certify it globally. Otherwise let $c(x)$ be the least $i$ for which $x\notin Q_i$.
+\begin{itemize}
+\item If $x\in P_0$, set it aside globally.
+\item If $c(x)=i>0$ and $x\in P_i$, put it in a residual set $C$ with new deficit $a'(x)=d_{i-1}$. This is sound since $x\in Q_{i-1}$.
+\item All remaining vertices form $F_0$. Each belongs to $U_{c(x)}$.
+\end{itemize}
+We have used no monotonicity of the partitions across thresholds. The next section transfers a few more vertices out of $F_0$. Its purpose is to make it possible to list paths through the rest using only $O(k)$ bits above the first group.
+
+\newpage
+\section{A short forward description for a long sequence}
+Define $e_0=k$ and $e_j=d_{j-1}$ for $1\le j\le m$. Then $D(y)\ge 2^{-e_{c(y)}}$ for $y\in F_0$. At class zero use (1), and at every other class use the preceding certificate.
+
+\hd{Segments.}
+At $x\in F_0$, put $j=c(x)$. Follow a path in $G[F_0\cap U_j]$ starting at $x$, possibly empty. Either stop with this as the final segment, or take one more arc to a vertex $y\in F_0\cap P_j$. Call the latter segment an \emph{exit}. There is no other way to leave $U_j$ inside $F_0$, by (3). At an exit $c(y)<j$, since $y\notin Q_j$ and equality would require $y\in U_j$. Restart at $y$. Taking each segment up to the first departure, or to the end of the path, gives a unique parsing. A path ending just after an exit has an empty final segment.
+
+\hd{One extra test.}
+For each $x\in F_0$ compute
+\[
+ B(x)=\sum_{\text{exits from }x\text{ to }y}2^{-e_{c(y)}} .
+\]
+Exits are prefix-free, so $D(x)\ge B(x)$. For each $i$ with $x\in P_i$, test whether $B(x)\ge 2^{-d_i}$. If any test succeeds, select one such $i$, say the largest. If $d_i=0$, certify $x$ globally. Otherwise transfer it to $C$ with $a'(x)=d_i$. All tests use the original $F_0$, including the interior of each exit. Let $F_1$ be what remains. The residual weight satisfies
+\begin{equation}\label{eq:weight}
+ \weight'=\sum_{x\in C}2^{a'(x)}
+ \le \sum_{i=1}^m 2^{d_{i-1}}|P_i|+\sum_{i=0}^m 2^{d_i}|P_i|
+ \le 2(m+1)(2^{s_0}+1)\weight/M .
+\end{equation}
+
+\hd{Coding.}
+For any further restriction $F\subseteq F_1$, use the same segments confined to $F$. At a start, group exits by the class of their destination, then rank within the group. Rank final segments separately. These are ordinary paired lists from Section 1. For reverse access try all starting classes $j$, the final incoming arc in the exit case, and a backward $U_j$ path, checking the starting class. Each direction has at most $(m+1)(K^3+1)M^{44}<2^{50k}$ choices. These operations, including the sum $B$ with denominator $2^k$, use $O(k)$ bits above the first group for $F_0,F_1$ and also for any restriction supplied by a membership test of that cost.
+
+Write $j_0>j_1>\cdots>j_r$ for the successive starting classes, so there are $r$ exits. The first exit and the final segment can each spend $50k+1$ rank bits. For $1\le u<r$, the vertex now at class $j_u$ was reached by an exit from class $j_{u-1}$, hence belongs to $P_{j_{u-1}}$. Its extra test failed. The number of exits to class $j_{u+1}$ is therefore less than
+\[
+ 2^{\,e_{j_{u+1}}-d_{j_{u-1}}}.
+\]
+The exponents sum to at most $2h+k$. Indeed $\sum_{u=1}^{r-1}(d_{j_{u+1}}-d_{j_{u-1}})\le 2h$ by cancellation, and $\sum_{j=0}^m(e_j-d_j)=k$. Each difference $e_j-d_j$ is nonnegative and used at most once since classes strictly decrease. The crucial point is that the bound at an exit uses the class \emph{before} the current one. A type bit, a fixed-width destination class for exits, and a positive binary rank prefixed by its length in unary suffice. The total rank length is at most $2(50k+1)+2h+k$ before the unary prefixes. Including these prefixes, delimiters and the $m\ceil{\log(m+1)}$ possible class bits, $400k$ bits suffice at the scales in Section 7.
+
+\newpage
+\section{Inverse access by a contour walk}
+We now turn the codes into paired lists. The following is an exact, discrete use of the inverse contour in [2, Lemmas 11.5--11.6]. It also handles trials of invalid codes. Put $L=400k$. Use all strings of length at most $L$, with canonical encodings only and no trailing bits on success.
+
+\hd{A forest of decoder states.}
+For a fixed restriction $F$ use nodes $(x,z)$ for $x\in F$ and strings $z$ of length at most $L$. Each is a possible start. Its parent is determined by decoding one record at $x$.
+\begin{itemize}
+\item A valid exit to $y$ consumes the record and gives parent $(y,z')$, where $z'$ is the unconsumed suffix.
+\item A valid final segment to $y$ consuming the entire string gives parent $(y,\mathsf{success})$.
+\item Otherwise the parent is $(x,\mathsf{failure})$. Failed segment lookups leave the vertex unchanged. Reject trailing bits on a final record before taking the move.
+\end{itemize}
+The two kinds of tagged nodes are roots. String length strictly decreases between ordinary nodes. Each node therefore reaches exactly one root. This is a finite rooted forest. At a success root $y$ the ordinary nodes in its tree are in bijection with the paths in $G[F]$ ending at $y$. Indeed each ordinary node specifies a start and its whole remaining string, and Section 4 gives a unique successful code for every path.
+
+\hd{Local traversal.}
+Order possible child slots by the child's string and the reverse port of its first segment, using a reserved port for a failure. From the parent, check the syntax, suffix and tag, try the paired inverse segment, and verify that the returned forward record agrees. Undo mismatches. For a failure slot test invalidity at the current vertex, undoing any successful trial. Each real child occurs once. On ascent the old string and the returned reverse port recover the slot just used. A zero-length final segment has a genuine port. This uses $O(k)$ local bits with the current vertex shared.
+
+Perform ordered depth-first traversal. After entering a node visit its children in order, and after the last child ascend. The slot recovered on ascent tells where to resume. Reverse traversal uses the opposite order and interchanges entry and exit. Thus no ancestor stack is needed. Starting at a root one can count ordinary entries, or move to the $r$th such entry. Conversely, starting at the entry event of an ordinary node, traverse backwards to the root's entry, counting ordinary entry events including the starting one. One arrives at the root with exactly the rank needed to return. Only the current node, the current slot, a traversal phase and a counter are needed. An interrupted counting scan can return to its root by following parents.
+
+\hd{Trimming before ranking.}
+First use $F_1$ and scan only from success roots. Set aside any $y$ with more than $2^{410k}$ ordinary entries in its tree. Stop the scan at that cap plus one. There are fewer than $|G|2^{400k+1}$ ordinary nodes in total, so at most $|G|2^{1-10k}$ vertices are set aside. Let $F$ be the survivors. Rebuild the segments on $F$ using this membership test. The membership test for $F$ refers only to the first forest, so the order of dependence is acyclic. In particular, when testing an entire segment for membership in $F$, first use the old $U_j$ lists for prefix moves and apply the test at each visited vertex. No operation on the rebuilt forest is needed for this test.
+
+\newpage
+\section{Completing the recursive call}
+\hd{Making invalid trials reversible.}
+In the rebuilt forest each success tree still has at most $2^{410k}$ ordinary nodes, since paths in $G[F]$ are also paths in $G[F_1]$. Consider a failure root at $y\in F$. A trial from $x$ ending at this root has followed a path from $x$ to $y$ in $G[F]$, possibly empty. There are at most $2^{410k}$ such starting vertices, and each supplies fewer than $2^{400k+1}$ strings. Thus \emph{both} kinds of trees have ranks using $O(k)$ bits. Bounding success trees alone before rebuilding would not justify returning from a failed forward trial.
+
+Use the contour order at the success root for backward ranks. At each start order its successful strings by length and then lexicographically. To try a string, traverse backwards from its entry to the root, retaining the root tag and rank. For either tag this move can now be undone. Scanning the strings therefore implements selection in forward order and gives the opposite rank. From a backward rank, move to its ordinary node and count successful strings up to that string at its start. This gives the forward rank. All unsuccessful requests restore the register.
+
+For a forward length or port query, obtain the string and the inverse rank, then undo the trial. Replay the string, summing segment lengths or inspecting a position in the appropriate segment. A reverse position is converted using total length and the segment's own reverse port at arrival. Return by the known paired traversal when needed. Equivalently, from a backward rank move to the ordinary node and replay to the original root vertex, repeating for a second pass if needed. This supplies the full list interface on $G[F]$ with $S(h)+O(k)$ space above the input. Repeated scans invoke lower operations sequentially.
+
+\hd{The second call.}
+On $C$ make a multigraph $J$ whose arcs are nonempty paths between vertices of $C$ with all interior vertices in $F$. The arcs from any fixed start are prefix-free. Consequently $D|_C$ satisfies the sum inequality on $J$, and $D(x)\ge 2^{-a'(x)}$ by construction. An arc is either direct or an arc into $F$, a path in $G[F]$, and an arc out to $C$. These are paired lists of size $2^{O(k)}$. Use the preparation and scale-$h$ call of Section 3 on $(J,a')$ with threshold $1$. Write its answer as $(P_*,Q_*,U_*)$.
+
+Add $P_*$ to the vertices already set aside and $Q_*$ to the globally certified vertices. The remaining set is $F\cup U_*$. A path avoiding $U_*$ lies in $F$. Otherwise split at its first and last visits to $U_*$. The prefix is empty or a path in $F$ and an arc to $U_*$. The middle is the expansion of a single path in $J[U_*]$, possibly empty. The suffix is empty or an arc to $F$ and a path there. The cuts are unique, so Section 1 supplies complete lists of size $2^{O(k)}$. Apply completion from Section 2 at scale $k$.
+
+\hd{Total charge.}
+By (2)--(4), the number set aside, including both trimmings, is at most
+\[
+ \frac{2+4(m+1)(2^{s_0}+1)}{M^2}\,\weight
+       +\bigl(2^{1-10k}+2K^{-6}\bigr)|G|\ \le\ \weight/K .
+\]
+Indeed $2h-k\ge8s_0$, $m\le k$, and $\weight\ge |G|$. The first term is at most $\weight/(2K)$ for $k\ge4096$, and the other terms fit in the remaining half. Completion gives the required edge condition and resets the output sizes to $K^{44}$.
+
+\newpage
+\section{Space, application and comparison}
+\hd{Space.}
+Take $w\ge4096$ with $2^w>Np$ and $w=\Theta(\log(Np+2))$. Start at $k=2w$. Stop splitting at $k\le 2b$ for $b=\max(4096,\ceil{\log w})$. Every used scale is at least $b$, so vertex bit positions, scale indices and addresses on a polynomial-size stack fit in $O(k)$ bits.
+
+Above the input operations, a query to any first-group output costs $S(h)+O(k)$. This also bounds the segment and contour operations. All scans at this scale have a constant number of nested procedure types, including the two versions of the forest. The second call uses those operations to supply its input and can therefore cost another $S(h)$ bits on the same active call chain. The final assembly and completion add $O(k)$. No query to the first group uses the second call. Thus
+\[
+ S(k)\le \begin{cases}O(k^2)& k\le 2b,\\
+             2S(h)+O(k)& k>2b.\end{cases}
+\]
+For uniformity, keep a stack of local frames. An implicit graph or list is specified by its procedure type and a pointer to the live frame describing its context, including the relevant threshold index and a reference to the preceding input. Queries recompute single answers. A pointer need not copy the chain of contexts. One can provisionally reserve $O(\log w)$ bits per pointer, say $\ceil{10\log w}$ plus a fixed constant. The bound below is well within that address range. A Turing machine can locate these fields by scans with $O(\log w)$ shared scratch. Only the shared vertex register and the outermost input operations need $O(w)$ bits separately.
+
+Along $k_{i+1}=h(k_i)$ until the base, $k_{i+1}\le 0.6k_i$ and $2k_{i+1}/k_i\le1+O(k_i^{-1/2})$. Hence $\sum_i k_i^{-1/2}=O(1)$ by backwards geometric summation and $2^i k_i=O(w)$ uniformly. Each internal level costs $O(w)$ and the leaves together cost $O(wb)$. This proves $S(2w)=O(w\log w)$.
+
+\hd{Top level.}
+Use $a(x)=w$ and $D(x)=2^{-w}$ times the number of paths from $x$ to sinks. Then $|P|\le N2^{-w}<1$ and $D(s)\le Np\,2^{-w}<1$. Thus $s\in U$, and the edge condition keeps every reachable vertex there. Scan the forward list at $s$ for the target. Original ports can be paired by input scans. For a logspace machine, the reachable configuration graph has no repeatable cycle by the path bound. Layer it by time up to the polynomial configuration bound, preserving the bound per layered configuration. Subdivide distinct parallel moves if needed and test accepting configurations. This uses $w=O(\log n)$.
+
+\hd{Relation to [2].}
+The inverse contour supplies exact incoming access to an implicitly defined forward computation. Here the charge is combinatorial and the failed trials are explicitly bounded. A direct stochastic simulation would face a comb of $r$ binary choices along a spine, each with an exit to a leaf. The tip has one path but probability $2^{-r}$ under uniform choices. The additive estimate in [2, Theorem 1.2] would need linear precision in $r$ to resolve that gap directly. The argument above uses neither sampling nor the stochastic correction identity. It leaves open how to remove the remaining $\log w$ factor.
+
+\smallskip
+{\small\noindent [1] \emph{Deterministic space for reach-unambiguous computation}. Supplied \texttt{reachul.tex}, 14 December 2026, rewriting an unsigned draft. See the list, marking, completion and grid arguments.\par
+\noindent [2] OpenAI. \href{https://github.com/openai/math/blob/main/preprints/Exact-Derandomization-of-Logarithmic-Space-L-equals-RL-equals-BPL-September-23-2026/paper.pdf}{\emph{Exact derandomization of logarithmic space: $\mathsf L=\mathsf{RL}=\mathsf{BPL}$}}. 23 September 2026. See Theorem 1.2 and Section 11, especially Lemmas 11.5 and 11.6.\par}
+\end{document}
