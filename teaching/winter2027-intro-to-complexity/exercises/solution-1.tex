@@ -1,0 +1,33 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath, amsthm, amssymb, microtype, color, enumerate}
+\usepackage[colorlinks, citecolor=blue, linkcolor=blue, bookmarks=true]{hyperref}
+
+\begin{document}
+
+\subsection*{{\color{red}Solution} to Exercise 1}
+Introduction to Complexity Theory, Winter 2027, The University of Chicago \\
+Instructor: William Hoza (\url{williamhoza@uchicago.edu})
+
+\vspace{5mm}
+\hrule
+\vspace{5mm}
+
+The machine starts by scanning to the right and replacing all the leading zeroes with \# symbols. Then, the machine alternates between
+\begin{itemize}
+    \item decrementing the binary value, and
+    \item replacing the last \# symbol with 0.
+\end{itemize}
+If the binary value goes to 0 at the same time that we run out of \# symbols, the machine accepts, whereas if one happens before the other, the machine rejects.
+
+To study the implementation in detail, you can download the machine description at the following URL:
+\[
+    \texttt{\href{https://williamhoza.com/teaching/winter2027-intro-to-complexity/exercises/tm.csv}{https://williamhoza.com/teaching/winter2027-intro-to-complexity/exercises/tm.csv}}
+\]
+Then you can import the machine into the \href{https://williamhoza.com/teaching/winter2027-intro-to-complexity/tm-simulator/}{Turing Machine Simulator} to experiment with it.
+
+\vspace{5mm}
+\hrule
+
+\end{document}

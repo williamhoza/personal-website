@@ -1,0 +1,27 @@
+,0,1,_,#,$,&,Notes
+a,"(#, R, a)","(1, R, b)","(_, R, z)",,,,Replace leading zeroes with hashes
+b,"(0, R, b)","(1, R, b)","(_, L, c)","(#, R, b)",,,Find the right end
+c,"(1, L, c)","(0, L, d)","(_, L, y)","(#, L, z)",,,Decrement the binary value
+d,"(0, L, d)","(1, L, d)","(_, R, z)","(0, R, b)",,,Decrement the unary value
+e,,,,,,,
+f,,,,,,,
+g,,,,,,,
+h,,,,,,,
+i,,,,,,,
+j,,,,,,,
+k,,,,,,,
+l,,,,,,,
+m,,,,,,,
+n,,,,,,,
+o,,,,,,,
+p,,,,,,,
+q,,,,,,,
+r,,,,,,,
+s,,,,,,,
+t,,,,,,,
+u,,,,,,,
+v,,,,,,,
+w,,,,,,,
+x,,,,,,,
+y,,,,,,,
+z,,,,,,,
