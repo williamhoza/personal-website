@@ -1,0 +1,24 @@
+div:is(.theorem, .remark, .solution) {
+  border: 1px solid #888;
+  border-radius: 0.3em;
+  padding: 0.75em 1em;
+  margin: 1em 0;
+}
+
+div.theorem {
+  background-color: #e8ffe8;
+}
+
+div.theorem.definition {
+  background-color: #ffffe8;
+}
+
+div:is(.theorem, .remark, .solution) > :last-child {
+  margin-bottom: 0;
+}
+
+.proof > *:last-child::after {
+  content: "□"; /* Use "∎" for a solid black square */
+  float: right;
+  font-size: 1.1em;
+}

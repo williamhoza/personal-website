@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 942 206" width="942" height="206" role="img" aria-labelledby="title desc">
+  <title id="title">Turing machine</title>
+  <desc id="desc">Eight cells. The head points to the fifth cell. The book typesets the labels.</desc>
+  <!-- The cell and head geometry comes from the simulator's tapeView function.
+       -->
+  <defs>
+    <pattern id="dots" width="16" height="16" x="7" y="7" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r=".9" fill="#dbe2e5"/>
+    </pattern>
+    <linearGradient id="fade"><stop offset="0" stop-color="white" stop-opacity=".16"/><stop offset=".067" stop-color="white"/><stop offset=".933" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity=".16"/></linearGradient>
+    <mask id="edges" maskUnits="userSpaceOnUse" x="0" y="0" width="942" height="206">
+      <rect width="942" height="206" fill="url(#fade)"/>
+    </mask>
+  </defs>
+  <rect width="942" height="206" fill="#fbfcfc"/>
+  <rect width="942" height="206" fill="url(#dots)"/>
+  <g mask="url(#edges)">
+  <g transform="translate(212 0)">
+    <g transform="translate(-259 56)" data-cell="ghost">
+      <path d="M74 0H0V74H74" fill="white" stroke="#878f96" stroke-width="2.5" stroke-dasharray="7.0476190476190474 3.5238095238095237"/>
+    </g>
+    <g transform="translate(-185 56)" data-cell="ghost">
+      <path d="M74 0H0V74H74" fill="white" stroke="#878f96" stroke-width="2.5" stroke-dasharray="7.0476190476190474 3.5238095238095237"/>
+    </g>
+    <g transform="translate(-111 56)" data-cell="ghost">
+      <path d="M74 0H0V74H74" fill="white" stroke="#878f96" stroke-width="2.5" stroke-dasharray="7.0476190476190474 3.5238095238095237"/>
+    </g>
+    <g transform="translate(555 56)" data-cell="ghost">
+      <path d="M74 0H0V74H74" fill="white" stroke="#878f96" stroke-width="2.5" stroke-dasharray="7.0476190476190474 3.5238095238095237"/>
+    </g>
+    <g transform="translate(629 56)" data-cell="ghost">
+      <path d="M74 0H0V74H74" fill="white" stroke="#878f96" stroke-width="2.5" stroke-dasharray="7.0476190476190474 3.5238095238095237"/>
+    </g>
+    <g transform="translate(703 56)" data-cell="ghost">
+      <path d="M74 0H0V74H74" fill="white" stroke="#878f96" stroke-width="2.5" stroke-dasharray="7.0476190476190474 3.5238095238095237"/>
+    </g>
+    <g transform="translate(-37 56)" data-cell="active">
+      <rect x="0" y="0" width="74" height="74" fill="#fbe3cf" stroke="#111518" stroke-width="2.5"/>
+    </g>
+    <g transform="translate(37 56)" data-cell="active">
+      <rect x="0" y="0" width="74" height="74" fill="#fbe3cf" stroke="#111518" stroke-width="2.5"/>
+    </g>
+    <g transform="translate(111 56)" data-cell="active">
+      <rect x="0" y="0" width="74" height="74" fill="#fbe3cf" stroke="#111518" stroke-width="2.5"/>
+    </g>
+    <g transform="translate(185 56)" data-cell="active">
+      <rect x="0" y="0" width="74" height="74" fill="#fbe3cf" stroke="#111518" stroke-width="2.5"/>
+    </g>
+    <g transform="translate(259 56)" data-cell="active">
+      <rect x="0" y="0" width="74" height="74" fill="#fbe3cf" stroke="#111518" stroke-width="2.5"/>
+    </g>
+    <g transform="translate(333 56)" data-cell="active">
+      <rect x="0" y="0" width="74" height="74" fill="#fbe3cf" stroke="#111518" stroke-width="2.5"/>
+    </g>
+    <g transform="translate(407 56)" data-cell="active">
+      <rect x="0" y="0" width="74" height="74" fill="#fbe3cf" stroke="#111518" stroke-width="2.5"/>
+    </g>
+    <g transform="translate(481 56)" data-cell="active">
+      <rect x="0" y="0" width="74" height="74" fill="#fbe3cf" stroke="#111518" stroke-width="2.5"/>
+    </g>
+  </g>
+  </g>
+  <g id="head" transform="translate(508 119.27)">
+    <path fill="#59eef0" stroke="#111518" stroke-linejoin="round" d="M0 0 L34.78 58.46 H-34.78 Z" stroke-width="2.7"/>
+  </g>
+</svg>

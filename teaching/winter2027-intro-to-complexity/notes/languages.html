@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="AI Disclosure: I used artificial intelligence to help produce figures and animations in these notes.">
+
+<title>3&nbsp; Languages – Notes for CMSC 28100 (Winter 2027)</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./self-rejectors.html" rel="next">
+<link href="./turing-machines.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-8575377b15774f46c10fa1d7752ca172.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./languages.html"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Languages</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Notes for CMSC 28100 (Winter 2027)</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./turing-machines.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Turing machines</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./languages.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Languages</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./self-rejectors.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">An undecidable language</span></span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#encoding-mathematical-objects-as-strings" id="toc-encoding-mathematical-objects-as-strings" class="nav-link active" data-scroll-target="#encoding-mathematical-objects-as-strings"><span class="header-section-number">3.1</span> Encoding mathematical objects as strings</a></li>
+  <li><a href="#invalid-inputs-and-promise-problems" id="toc-invalid-inputs-and-promise-problems" class="nav-link" data-scroll-target="#invalid-inputs-and-promise-problems"><span class="header-section-number">3.2</span> Invalid inputs and promise problems</a></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">3.3</span> Summary</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Languages</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>The purpose of this course is to develop techniques for identifying problems that cannot be solved through computation. In the previous chapter, we defined a mathematical model of “computation,” namely, the Turing machine model. In this chapter, we define models of “problems” and “solving.” Inspired by the palindromes example, we make the following definition.</p>
+<div id="def-language" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 3.1 (Languages)</strong></span> A <em>language</em> is a set <span class="math inline">\(Y \subseteq \{0, 1\}^*\)</span>.</p>
+</div>
+<p>Each language <span class="math inline">\(Y \subseteq \{0, 1\}^*\)</span> represents a problem: “Given <span class="math inline">\(w \in \{0, 1\}^*\)</span>, figure out whether <span class="math inline">\(w \in Y\)</span>.” For example, the problem of figuring out whether a given string is a palindrome can be modeled as the language <span class="math inline">\(\mathrm{PALINDROMES}\)</span>, where <span class="math display">\[
+    \mathrm{PALINDROMES} = \{w \in \{0, 1\}^* : w \text{ is the same forward and backward}\}.
+\]</span> We often use the letter <span class="math inline">\(Y\)</span> to denote a language. The idea is that <span class="math inline">\(Y\)</span> stands for Yes, because the language is the set of Yes-inputs, i.e., the set of inputs for which the correct output is “Yes.”</p>
+<div id="def-deciding" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 3.2 (Deciding a language)</strong></span> Let <span class="math inline">\(M\)</span> be a Turing machine and let <span class="math inline">\(Y \subseteq \{0, 1\}^*\)</span>. We say that <span class="math inline">\(M\)</span> <em>decides</em> <span class="math inline">\(Y\)</span> if it satisfies the following for every <span class="math inline">\(w \in \{0, 1\}^*\)</span>.</p>
+<ul>
+<li>If <span class="math inline">\(w \in Y\)</span>, then <span class="math inline">\(M\)</span> accepts <span class="math inline">\(w\)</span>.</li>
+<li>If <span class="math inline">\(w \notin Y\)</span>, then <span class="math inline">\(M\)</span> rejects <span class="math inline">\(w\)</span>.</li>
+</ul>
+</div>
+<p>For example, in the previous chapter, we described a Turing machine that decides <span class="math inline">\(\mathrm{PALINDROMES}\)</span>. “Deciding a language” is our mathematical model of “solving a problem.”</p>
+<section id="encoding-mathematical-objects-as-strings" class="level2" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="encoding-mathematical-objects-as-strings"><span class="header-section-number">3.1</span> Encoding mathematical objects as strings</h2>
+<p>The input of a Turing machine is always a string. There are lots of interesting problems that seem to be about numbers, graphs, and other mathematical objects, not strings. Nevertheless, we can still use Turing machines and languages to reason about such problems by <em>encoding</em> these other mathematical objects as strings. For example, the <em>primality testing</em> problem asks us to determine whether a given non-negative integer <span class="math inline">\(N\)</span> is prime. This appears to be a problem about numbers rather than strings, but we can formulate the problem as a language by encoding the number <span class="math inline">\(N\)</span> in binary.</p>
+<div id="def-encoding-number" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 3.3 (Encoding a non-negative integer)</strong></span> If <span class="math inline">\(N\)</span> is a non-negative integer, let <span class="math inline">\(\langle N \rangle\)</span> denote the standard base-2 representation of <span class="math inline">\(N\)</span>, so <span class="math inline">\(\langle N \rangle \in \{0, 1\}^*\)</span>. For example, <span class="math inline">\(\langle 6 \rangle = 110\)</span>. We refer to <span class="math inline">\(\langle N \rangle\)</span> as the <em>encoding</em> of <span class="math inline">\(N\)</span>.</p>
+</div>
+<p>Now we can define a language corresponding to the primality testing problem: <span class="math display">\[
+    \mathrm{PRIMES} = \{\langle N \rangle : N \text{ is a prime number}\}.
+\]</span></p>
+<p>You might be concerned that something fishy is happening here. The original, informal problem statement didn’t say anything about strings. It said to determine whether a given <em>number</em> is prime. By introducing encodings and strings into the picture, did we change the problem?</p>
+<p>The answer is no, we didn’t really change the problem so much as clarify it. When we say that we are given a non-negative integer <span class="math inline">\(N\)</span>, what we really mean is that we are given a piece of text that represents/encodes the non-negative integer <span class="math inline">\(N\)</span>. This is true of both human computation and automated computation. (Has anyone ever given you an actual number — an abstract object from the realm of Platonic forms? What did it look like…?)</p>
+<p>To be fair, in everyday life, we communicate using letters, numbers, and many other symbols, whereas according to our conventions, the input to a Turing machine is always a binary string. The main reason is simply to get a simpler mathematical theory. Insisting on binary inputs is not much of a restriction, because symbols from a larger alphabet can always be encoded in binary. For example, the ASCII system has an alphabet of size <span class="math inline">\(128 = 2^7\)</span>. Each symbol is encoded as an element of <span class="math inline">\(\{0, 1\}^7\)</span>, e.g., <span class="math display">\[
+\begin{align*}
+\langle \mathrm{A} \rangle &amp;= 1000001, \\
+\langle \mathrm{B} \rangle &amp;= 1000010, \\
+\langle \mathrm{C} \rangle &amp;= 1000011,
+\end{align*}
+\]</span> etc.</p>
+<p>Let’s look at another example. Consider the following problem: “Given a graph <span class="math inline">\(G\)</span>, determine whether it is connected.” To express this problem in the form of a language, we use the following encoding of graphs.</p>
+<div id="def-encoding-graphs" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 3.4</strong></span> If <span class="math inline">\(G\)</span> is an <span class="math inline">\(N\)</span>-vertex graph, let <span class="math inline">\(\langle G \rangle\)</span> denote the <em>adjacency matrix</em> of <span class="math inline">\(G\)</span>, or rather the concatenation of all the rows of the adjacency matrix, so <span class="math inline">\(\langle G \rangle \in \{0, 1\}^{N^2}\)</span>.</p>
+</div>
+<p>That way, we can define the language as <span class="math display">\[
+    \mathrm{CONNECTED} = \{\langle G \rangle : G \text{ is a connected graph}\}.
+\]</span></p>
+<p>There is something potentially concerning about <a href="#def-encoding-graphs" class="quarto-xref">Definition&nbsp;<span>3.4</span></a>. We encoded <span class="math inline">\(G\)</span> using the adjacency matrix representation, but we could have used the adjacency <em>list</em> representation. How did we know which encoding to use?</p>
+<p>The answer is that the choice was pretty much arbitrary. The informal problem statement doesn’t completely specify the problem, because it doesn’t clarify how exactly the input is “given” to us. Consequently, there are multiple legitimate ways to formulate the problem as a language. Thankfully, for most purposes, it doesn’t really matter which encoding we choose, because it is not hard to convert back and forth between the two encodings.</p>
+<p>More generally, we make the following informal meta-definition.</p>
+<div id="def-encoding-everything" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 3.5</strong></span> Let <span class="math inline">\(X\)</span> be any mathematical object that can be written down, such as a number, a graph, or a polynomial. Then <span class="math inline">\(\langle X \rangle\)</span> denotes some “reasonable” encoding of <span class="math inline">\(X\)</span> as a binary string.</p>
+</div>
+<p>We typically won’t worry too much about precisely how <span class="math inline">\(\langle X \rangle\)</span> is implemented, because the details typically won’t really matter.</p>
+</section>
+<section id="invalid-inputs-and-promise-problems" class="level2" data-number="3.2">
+<h2 data-number="3.2" class="anchored" data-anchor-id="invalid-inputs-and-promise-problems"><span class="header-section-number">3.2</span> Invalid inputs and promise problems</h2>
+<p>Let’s go back to the <span class="math inline">\(\mathrm{CONNECTED}\)</span> example. Suppose you are trying to decide <span class="math inline">\(\mathrm{CONNECTED}\)</span>, and you are given the string <span class="math inline">\(110111\)</span>. Should you accept, or reject?</p>
+<p>The question is a bit confusing, because <span class="math inline">\(110111\)</span> is not the encoding of any graph. After all, according to our “adjacency matrix” convention, if <span class="math inline">\(G\)</span> is a graph, then <span class="math inline">\(|\langle G \rangle|\)</span> is always a perfect square, whereas <span class="math inline">\(|110111| = 6\)</span>.</p>
+<p>To resolve the question, let us consult the official definition of <span class="math inline">\(\mathrm{CONNECTED}\)</span>: <span class="math display">\[
+    \mathrm{CONNECTED} = \{\langle G \rangle : G \text{ is a connected graph}\}.
+\]</span> Since <span class="math inline">\(110111\)</span> is not the encoding of any graph, it certainly isn’t the encoding of a connected graph, so <span class="math inline">\(110111 \notin \mathrm{CONNECTED}\)</span>. We should reject it.</p>
+<p>This conclusion might be concerning, because the original, informal problem statement didn’t say anything about identifying and rejecting “invalid” inputs that don’t encode graphs. The original, informal problem statement just said to figure out whether a given graph is connected. For this reason, the language <span class="math inline">\(\mathrm{CONNECTED}\)</span> doesn’t perfectly capture the informal problem.</p>
+<p>This issue is real, but it typically isn’t a big deal, because it typically isn’t very difficult to identify and reject invalid inputs. Still, if you are concerned about this issue, one nice way to deal with it is to use a more sophisticated model of problems called “promise problem.”</p>
+<div id="def-promise-problems" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 3.6</strong></span> A <em>promise problem</em> is a pair <span class="math inline">\(\Pi = (Y, N)\)</span>, where <span class="math inline">\(Y \subseteq \{0, 1\}^*\)</span>, <span class="math inline">\(N \subseteq \{0, 1\}^*\)</span>, and <span class="math inline">\({Y \cap N = \emptyset}\)</span>. We say that a Turing machine <span class="math inline">\(M\)</span> <em>solves</em> the problem <span class="math inline">\(\Pi\)</span> if <span class="math inline">\(M\)</span> accepts every <span class="math inline">\(w \in Y\)</span> and <span class="math inline">\(M\)</span> rejects every <span class="math inline">\(w \in N\)</span>.</p>
+</div>
+<p>The interpretation is that <span class="math inline">\(Y\)</span> is the yes-set and <span class="math inline">\(N\)</span> is the no-set, i.e., <span class="math inline">\(Y\)</span> is the set of inputs for which the correct answer is yes, and <span class="math inline">\(N\)</span> is the set of inputs for which the correct answer is no. It’s called a “promise problem” because you are “promised” that the input will be in <span class="math inline">\(Y \cup N\)</span>. If the machine <span class="math inline">\(M\)</span> is ever given an input that is <em>not</em> in <span class="math inline">\(Y \cup N\)</span>, then it is permitted to behave in any arbitrary way (accepting, rejecting, or looping).</p>
+<p>The graph connectivity problem corresponds to the following promise problem: <span class="math display">\[
+    \begin{align*}
+        Y &amp;= \{\langle G \rangle : G \text{ is a connected graph}\} \\
+        N &amp;= \{\langle G \rangle : G \text{ is a disconnected graph}\}.
+    \end{align*}
+\]</span> Formulated this way, the string <span class="math inline">\(110111\)</span> is not in <span class="math inline">\(Y \cup N\)</span>, so if we are trying to solve the problem, we are permitted to accept it, reject it, or loop on it as we please.</p>
+<p>In this course, for simplicity’s sake, we will use languages as our problem model instead of promise problems, but we will mostly ignore the issue of invalid inputs.</p>
+</section>
+<section id="summary" class="level2" data-number="3.3">
+<h2 data-number="3.3" class="anchored" data-anchor-id="summary"><span class="header-section-number">3.3</span> Summary</h2>
+<p>In the previous chapter and this one, we have defined a mathematical model describing what it means to “solve” a “problem” using “computation,” namely, deciding a language using a Turing machine. If this is your first time studying Turing machines, I encourage you to play with the simulator <a href="https://williamhoza.com/teaching/winter2027-intro-to-complexity/tm-simulator/">here</a> to get more comfortable with the model. Then read on to see our first impossibility proof in the next chapter.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="./turing-machines.html" class="pagination-link" aria-label="Turing machines">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Turing machines</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./self-rejectors.html" class="pagination-link" aria-label="An undecidable language">
+        <span class="nav-page-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">An undecidable language</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="AI Disclosure: I used artificial intelligence to help produce figures and animations in these notes.">
+
+<title>2&nbsp; Turing machines – Notes for CMSC 28100 (Winter 2027)</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./languages.html" rel="next">
+<link href="./index.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-8575377b15774f46c10fa1d7752ca172.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./turing-machines.html"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Turing machines</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Notes for CMSC 28100 (Winter 2027)</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./turing-machines.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Turing machines</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./languages.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Languages</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./self-rejectors.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">An undecidable language</span></span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#human-computation" id="toc-human-computation" class="nav-link active" data-scroll-target="#human-computation"><span class="header-section-number">2.1</span> Human computation</a>
+  <ul class="collapse">
+  <li><a href="#example-palindromes" id="toc-example-palindromes" class="nav-link" data-scroll-target="#example-palindromes"><span class="header-section-number">2.1.1</span> Example: Palindromes</a></li>
+  </ul></li>
+  <li><a href="#the-turing-machine-model-an-informal-description" id="toc-the-turing-machine-model-an-informal-description" class="nav-link" data-scroll-target="#the-turing-machine-model-an-informal-description"><span class="header-section-number">2.2</span> The Turing machine model (an informal description)</a>
+  <ul class="collapse">
+  <li><a href="#the-hardware-the-tape-and-the-head" id="toc-the-hardware-the-tape-and-the-head" class="nav-link" data-scroll-target="#the-hardware-the-tape-and-the-head"><span class="header-section-number">2.2.1</span> The hardware (the tape and the head)</a></li>
+  <li><a href="#the-software-the-transition-function" id="toc-the-software-the-transition-function" class="nav-link" data-scroll-target="#the-software-the-transition-function"><span class="header-section-number">2.2.2</span> The software (the transition function)</a></li>
+  <li><a href="#the-user-interface-inputs-and-outputs" id="toc-the-user-interface-inputs-and-outputs" class="nav-link" data-scroll-target="#the-user-interface-inputs-and-outputs"><span class="header-section-number">2.2.3</span> The user interface (inputs and outputs)</a></li>
+  </ul></li>
+  <li><a href="#the-turing-machine-model-a-rigorous-description" id="toc-the-turing-machine-model-a-rigorous-description" class="nav-link" data-scroll-target="#the-turing-machine-model-a-rigorous-description"><span class="header-section-number">2.3</span> The Turing machine model (a rigorous description)</a>
+  <ul class="collapse">
+  <li><a href="#machines-and-configurations" id="toc-machines-and-configurations" class="nav-link" data-scroll-target="#machines-and-configurations"><span class="header-section-number">2.3.1</span> Machines and configurations</a></li>
+  <li><a href="#computation-histories" id="toc-computation-histories" class="nav-link" data-scroll-target="#computation-histories"><span class="header-section-number">2.3.2</span> Computation histories</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span id="sec-tm" class="quarto-section-identifier"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Turing machines</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>If we’re going to claim that certain tasks are impossible, we’d better be ready to back up our claims with rock-solid arguments. “Where there’s a will, there’s a way,” the skeptics will say. “It always seems impossible until it’s done.” These skeptics will not be persuaded by anything short of a mathematical proof.</p>
+<p>To mathematically prove that certain problems cannot be solved through computation, we must first develop a mathematical model of “computation.” So, let’s get philosophical. What exactly is “computation?”</p>
+<section id="human-computation" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="human-computation"><span class="header-section-number">2.1</span> Human computation</h2>
+<p>You might think of computers as modern technology, but <em>computation</em> is very old. Human beings have been computing by hand since ancient times. Smartphones and laptops merely automate the process.</p>
+<p>To develop a mathematical model of computation, we will focus on human computation, the original form of computation that modern devices imitate. The nice thing about this approach is that we can study computation without knowing anything about electronics. Computation is just a familiar, everday human act.</p>
+<p>So, what is it that we humans do when we compute?</p>
+<section id="example-palindromes" class="level3" data-number="2.1.1">
+<h3 data-number="2.1.1" class="anchored" data-anchor-id="example-palindromes"><span class="header-section-number">2.1.1</span> Example: Palindromes</h3>
+<p>Let’s study an example of human computation. A <em>palindrome</em> is a string that is the same forward and backward, such as “racecar” or “A#%%#A”. Suppose a long binary string is written on a blackboard, such as <span class="math display">\[
+    01110000110100111100101100011110.
+\]</span> You want to know whether the string is a palindrome. Therefore, you compare bits one by one. First, you compare the first bit to the last bit, and mark them with an underline. Then, you compare the second bit to the second-to-last bit, the third bit to the third-to-last bit, etc. If you ever find a mismatch, you conclude that the string is not a palindrome, whereas if you mark all the bits without ever finding a mismatch, you conclude that the string is a palindrome.</p>
+<div class="bit-demo">
+<div class="bit-line" role="img" aria-label="01110000110100111100101100011110. A finger checks pairs of bits from the two ends inward.">
+<p><span class="bit-tape"><span class="math inline">\(01110000110100111100101100011110\)</span></span></p>
+</div>
+<div class="bit-controls" hidden="">
+  <button type="button">Play</button>
+  <input type="range" min="0" value="0" step="10" aria-label="Animation progress">
+</div>
+<span class="bit-status" role="status" aria-live="polite" aria-atomic="true"></span>
+</div>
+<style>
+.bit-demo {
+  container-type: inline-size;
+  margin: 1.3em auto;
+  text-align: center;
+  --bit-ink: #dc283b;
+}
+.bit-line {
+  font-size: min(1.6em, 4.85cqi);
+  white-space: nowrap;
+  line-height: 1.12;
+  padding-bottom: 1.6em;
+  direction: ltr;
+}
+.bit-line p { margin: 0; text-align: center; text-indent: 0; }
+.bit-tape {
+  display: inline-block;
+  position: relative;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+}
+.bit-underline {
+  position: absolute;
+  top: 100%;
+  height: max(1.5px, .073em);
+  border-radius: 1em;
+  background: var(--bit-ink);
+  transform-origin: left center;
+  pointer-events: none;
+}
+.bit-finger {
+  position: absolute;
+  top: calc(100% + .23em);
+  font: 1.02em/1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  transform: translateX(var(--bit-tip, -41%));
+  pointer-events: none;
+  user-select: none;
+}
+.bit-controls:not([hidden]) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .9em;
+  margin-top: .7em;
+  font: 500 .88rem/1.4 system-ui, sans-serif;
+}
+.bit-controls button {
+  font: inherit;
+  min-width: 5.5em;
+  padding: .36em .7em;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: .4em;
+  cursor: pointer;
+}
+.bit-controls input { width: min(13rem, 50%); accent-color: currentColor; cursor: pointer; }
+.bit-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+@media print {
+  .bit-demo .bit-controls { display: none; }
+  .bit-demo .bit-underline { transform: none !important; print-color-adjust: exact; }
+  .bit-demo .bit-finger { left: var(--bit-stop) !important; }
+}
+</style>
+<script>
+(() => {
+  // The fingertip is usually a little left of the center of the emoji.
+  // Measure it once in the reader's emoji font. Keep the CSS default if unavailable.
+  function alignTip(finger) {
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 128;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.font = "80px " + getComputedStyle(finger).fontFamily;
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "center";
+      ctx.fillText(finger.textContent, 64, 64);
+      const width = ctx.measureText(finger.textContent).width;
+      if (!width) return;
+      const pixels = ctx.getImageData(0, 0, 128, 128).data;
+      for (let y = 0; y < 128; y++) {
+        let sum = 0, count = 0;
+        for (let x = 0; x < 128; x++) {
+          if (pixels[4 * (128 * y + x) + 3] > 140) { sum += x + .5; count++; }
+        }
+        if (count < 4) continue;
+        const tip = .5 + (sum / count - 64) / width;
+        if (tip > .2 && tip < .8) finger.style.setProperty("--bit-tip", -100 * tip + "%");
+        break;
+      }
+    } catch { /* The animation also works with canvas readback disabled. */ }
+  }
+
+  document.querySelectorAll(".bit-demo:not([data-ready])").forEach(demo => {
+    const tape = demo.querySelector(".bit-tape");
+    const controls = demo.querySelector(".bit-controls");
+    const button = controls.querySelector("button");
+    const slider = controls.querySelector("input");
+    const status = demo.querySelector(".bit-status");
+    const bits = "01110000110100111100101100011110";
+    const move = 1000;  // Every trip takes exactly one second.
+    const dwell = 600;  // Rest, draw the underline, then rest before departure.
+    const cycle = dwell + move;
+    const visits = [];
+    for (let l = 0, r = bits.length - 1; l < r; l++, r--) {
+      visits.push(l, r);
+      if (bits[l] !== bits[r]) break;
+    }
+    // The last visit detects the mismatch and does not mark the bit.
+    const last = visits.length - 1;
+    const duration = last * cycle;
+    const percent = cells => 100 * cells / bits.length + "%";
+    const clamp = n => Math.max(0, Math.min(1, n));
+    const marks = visits.slice(0, last).map(cell => {
+      const mark = document.createElement("span");
+      mark.className = "bit-underline";
+      mark.setAttribute("aria-hidden", "true");
+      mark.style.left = percent(cell + .075);
+      mark.style.width = percent(.85);
+      tape.appendChild(mark);
+      return mark;
+    });
+    const finger = document.createElement("span");
+    finger.className = "bit-finger";
+    finger.textContent = "👆";
+    finger.setAttribute("aria-hidden", "true");
+    finger.style.setProperty("--bit-stop", percent(visits[last] + .5));
+    tape.appendChild(finger);
+    alignTip(finger);
+    slider.max = duration;
+    let elapsed = 0, start = 0, frame = null, announced = -1;
+
+    // Reconstruct each frame from time alone so seeking works in both directions.
+    function draw(ms) {
+      elapsed = Math.max(0, Math.min(duration, ms));
+      const i = Math.floor(elapsed / cycle);
+      const here = visits[i];
+      const next = visits[i + 1] ?? here;
+      const u = clamp((elapsed - i * cycle - dwell) / move);
+      const eased = u * u * (3 - 2 * u);
+      finger.style.left = percent(here + .5 + (next - here) * eased);
+      marks.forEach((mark, j) => {
+        const amount = clamp((elapsed - j * cycle - .3 * dwell) / (.4 * dwell));
+        mark.style.transform = "scaleX(" + amount + ")";
+      });
+      slider.value = elapsed;
+      slider.setAttribute("aria-valuetext", (elapsed / 1000).toFixed(1) + " seconds");
+      if (announced !== i) {
+        announced = i;
+        status.textContent = i === last
+          ? "Mismatch. Bit 5 is 0 and bit 28 is 1. The string is not a palindrome."
+          : "Bit " + (here + 1) + " is " + bits[here] + ".";
+      }
+    }
+    function pause() {
+      if (frame !== null) cancelAnimationFrame(frame);
+      frame = null;
+      button.textContent = elapsed === duration ? "Replay" : "Play";
+    }
+    function tick(now) {
+      draw(now - start);
+      if (elapsed === duration) pause();
+      else frame = requestAnimationFrame(tick);
+    }
+    button.addEventListener("click", () => {
+      if (frame !== null) return pause();
+      if (elapsed === duration) draw(0);
+      start = performance.now() - elapsed;
+      button.textContent = "Pause";
+      frame = requestAnimationFrame(tick);
+    });
+    slider.addEventListener("input", () => {
+      draw(slider.valueAsNumber);
+      pause();
+    });
+    draw(0);
+    controls.hidden = false;
+    demo.dataset.ready = "true";
+  });
+})();
+</script>
+<p>Let’s drill down to understand the human computation process more deeply. In each step of the algorithm, you use two pieces of information to figure out what to do next.</p>
+<ul>
+<li>You use some information stored in your mind. For example, you might remember that you recently marked a <em>zero</em> on the <em>left</em> side of the sequence.</li>
+<li>You use the local contents of the blackboard. For example, you could keep one finger on the blackboard to keep track of which part you are looking at. It suffices to pay attention to just the one symbol directly under your finger.</li>
+</ul>
+<p>We can describe the algorithm using the following table, called the <em>transition function</em> of the algorithm.</p>
+<style>
+.tm-transition-table table {
+  border-collapse: collapse;
+}
+.tm-transition-table table,
+.tm-transition-table table :is(thead, tbody, tfoot, tr) {
+  border: 0;
+}
+.tm-transition-table table :is(th, td) {
+  border: 1px solid #888;
+}
+</style>
+<div class="tm-transition-table">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 7%">
+<col style="width: 18%">
+<col style="width: 18%">
+<col style="width: 18%">
+<col style="width: 18%">
+<col style="width: 18%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th><span class="math inline">\(0\)</span></th>
+<th><span class="math inline">\(1\)</span></th>
+<th><span class="math inline">\({\color{red}\underline{\color{black}0}}\)</span></th>
+<th><span class="math inline">\({\color{red}\underline{\color{black}1}}\)</span></th>
+<th>(blank)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(q_0\)</span></td>
+<td>Underline <span class="math inline">\(0\)</span>.<br>
+Move right.<br>
+Go to state <span class="math inline">\(q_2\)</span>.</td>
+<td>Underline <span class="math inline">\(1\)</span>.<br>
+Move right.<br>
+Go to state <span class="math inline">\(q_1\)</span>.</td>
+<td>Output YES.</td>
+<td>Output YES.</td>
+<td>Output YES.</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(q_1\)</span></td>
+<td>Move right.</td>
+<td>Move right.</td>
+<td>Move left.<br>
+Go to state <span class="math inline">\(q_3\)</span>.</td>
+<td>Move left.<br>
+Go to state <span class="math inline">\(q_3\)</span>.</td>
+<td>Move left.<br>
+Go to state <span class="math inline">\(q_3\)</span>.</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(q_2\)</span></td>
+<td>Move right.</td>
+<td>Move right.</td>
+<td>Move left.<br>
+Go to state <span class="math inline">\(q_4\)</span>.</td>
+<td>Move left.<br>
+Go to state <span class="math inline">\(q_4\)</span>.</td>
+<td>Move left.<br>
+Go to state <span class="math inline">\(q_4\)</span>.</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(q_3\)</span></td>
+<td>Output NO.</td>
+<td>Underline <span class="math inline">\(1\)</span>.<br>
+Move left.<br>
+Go to state <span class="math inline">\(q_5\)</span>.</td>
+<td>Output YES.</td>
+<td>Output YES.</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(q_4\)</span></td>
+<td>Underline <span class="math inline">\(0\)</span>.<br>
+Move left.<br>
+Go to state <span class="math inline">\(q_5\)</span>.</td>
+<td>Output NO.</td>
+<td>Output YES.</td>
+<td>Output YES.</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(q_5\)</span></td>
+<td>Move left.</td>
+<td>Move left.</td>
+<td>Move right.<br>
+Go to state <span class="math inline">\(q_0\)</span>.</td>
+<td>Move right.<br>
+Go to state <span class="math inline">\(q_0\)</span>.</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Each row in the table represents a distinct “state,” which is the information you store in your mind when you carry out the algorithm. For example, the state <span class="math inline">\(q_2\)</span> means you recently marked a zero on the left side of the sequence. The cell in row <span class="math inline">\(q\)</span> and column <span class="math inline">\(b\)</span> explains what to do if you are in state <span class="math inline">\(q\)</span> and you observe the symbol <span class="math inline">\(b\)</span> on the blackboard.</p>
+</section>
+</section>
+<section id="the-turing-machine-model-an-informal-description" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="the-turing-machine-model-an-informal-description"><span class="header-section-number">2.2</span> The Turing machine model (an informal description)</h2>
+<p>The Turing machine model is a model of human computation that generalizes the palindrome example from the previous section. In a nutshell, a Turing machine is any algorithm that can be described by a transition function, just like the one we studied for the palindromes case. We’ll discuss details of the model next.</p>
+<section id="the-hardware-the-tape-and-the-head" class="level3" data-number="2.2.1">
+<h3 data-number="2.2.1" class="anchored" data-anchor-id="the-hardware-the-tape-and-the-head"><span class="header-section-number">2.2.1</span> The hardware (the tape and the head)</h3>
+<p>A Turing machine has a one-dimensional “tape,” which represents a blackboard. The tape is divided into “cells,” each of which contains a single symbol. We use a one-dimensional tape instead of a two-dimensional tape, because we want our mathematical theory to be as simple and elegant as possible.</p>
+<p>A Turing machine also has a “head” pointing at one cell of the tape. The head represents a human who uses chalk and an eraser to edit the contents of the blackboard. There is a finite set of internal “states” the machine can be in, representing the human’s mental state.</p>
+<style>
+.tm-book-tape {
+  position: relative;
+  container-type: inline-size;
+  direction: ltr;
+  margin: 1em auto;
+  width: 100%;
+  line-height: 0;
+}
+.tm-book-tape p { margin: 0; padding: 0; text-indent: 0; }
+.tm-book-tape img { display: block; width: 100%; height: auto; margin: 0; }
+.tm-book-tape .tm-book-labels {
+  position: absolute;
+  inset: 45.14563% 2.866242% auto;
+  transform: translateY(-50%);
+  color: #090d11;
+  font-size: 3.35cqi;
+  line-height: 1;
+  pointer-events: none;
+}
+.tm-book-tape .tm-book-labels > p {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: baseline;
+  text-align: center;
+}
+.tm-book-tape .tm-blank { font-size: 1.1em; }
+.tm-book-tape .tm-unvisited { color: #878f96; }
+</style>
+<div class="tm-book-tape" role="img" aria-label="The tape reads 1, 0, 1, #, @, 1, 0, blank. The head points to the 1 in the sixth cell.">
+<p><img src="turing-machine-frame.svg" class="nolightbox img-fluid" style="width:100.0%" alt=""></p>
+<div class="tm-book-labels" aria-hidden="true">
+<p><span class="tm-blank tm-unvisited"><span class="math inline">\(\sqcup\)</span></span><span class="tm-blank tm-unvisited"><span class="math inline">\(\sqcup\)</span></span><span class="tm-symbol"><span class="math inline">\(1\)</span></span><span class="tm-symbol"><span class="math inline">\(0\)</span></span><span class="tm-symbol"><span class="math inline">\(1\)</span></span><span class="tm-symbol"><span class="math inline">\(\#\)</span></span><span class="tm-symbol"><span class="math inline">\(@\)</span></span><span class="tm-symbol"><span class="math inline">\(1\)</span></span><span class="tm-symbol"><span class="math inline">\(0\)</span></span><span class="tm-blank"><span class="math inline">\(\sqcup\)</span></span><span class="tm-blank tm-unvisited"><span class="math inline">\(\sqcup\)</span></span><span class="tm-blank tm-unvisited"><span class="math inline">\(\sqcup\)</span></span></p>
+</div>
+</div>
+</section>
+<section id="the-software-the-transition-function" class="level3" data-number="2.2.2">
+<h3 data-number="2.2.2" class="anchored" data-anchor-id="the-software-the-transition-function"><span class="header-section-number">2.2.2</span> The software (the transition function)</h3>
+<p>The Turing machine has a <em>transition function</em> <span class="math inline">\(\delta\)</span> that determines what it does in each step. The transition function can be represented as a table, with a row for each possible state and a column for each possible symbol. We write <span class="math inline">\(\delta(q, b)\)</span> to denote the entry in row <span class="math inline">\(q\)</span> and column <span class="math inline">\(b\)</span>. The entry has the form <span class="math inline">\({\delta(q, b) = (b', D, q')}\)</span>, where <span class="math inline">\(b'\)</span> is a symbol, <span class="math inline">\(D\)</span> is a direction (<span class="math inline">\(\mathrm{L}\)</span> for Left or <span class="math inline">\(\mathrm{R}\)</span> for Right), and <span class="math inline">\(q'\)</span> is a state. The interpretation is, if the machine is in the state <span class="math inline">\(q\)</span> and it observes the symbol <span class="math inline">\(b\)</span>, then it will replace <span class="math inline">\(b\)</span> with <span class="math inline">\(b'\)</span>, move the head in the direction <span class="math inline">\(D\)</span>, and go to the state <span class="math inline">\(q'\)</span>.</p>
+<p>The tape grows whenever necessary. That is, if the head ever moves off the left or right end of the tape, then a new cell is automatically created, initially containing a special “blank” symbol, denoted <span class="math inline">\(\sqcup\)</span>. The symbol <span class="math inline">\(\sqcup\)</span> represents a blank region of the blackboard.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Make sure you understand the distinctions between <span class="math inline">\(\emptyset\)</span>, <span class="math inline">\(\epsilon\)</span>, and <span class="math inline">\(\sqcup\)</span>. They all refer to “nothing,” but they refer to three different types of nothing!</p>
+</div>
+</div>
+<p>You can think of the transition function as a computer program written in a low-level programming language. Each row of the table (i.e., each state of the machine) represents a single “line of code.”</p>
+</section>
+<section id="the-user-interface-inputs-and-outputs" class="level3" data-number="2.2.3">
+<h3 data-number="2.2.3" class="anchored" data-anchor-id="the-user-interface-inputs-and-outputs"><span class="header-section-number">2.2.3</span> The user interface (inputs and outputs)</h3>
+<p>A Turing machine’s job is to process some input data, represented as a binary string <span class="math inline">\(w \in \{0, 1\}^*\)</span>. The machine is initialized with a tape consisting of <span class="math inline">\(|w| + 1\)</span> cells containing the input <span class="math inline">\(w\)</span> followed by a blank symbol <span class="math inline">\(\sqcup\)</span> (one symbol per cell). The head initially points at the left-most cell of the tape, and the machine is initially in a special “start state,” denoted <span class="math inline">\(q_0\)</span>.</p>
+<style>
+.tm-w-tape {
+  position: relative;
+  container-type: inline-size;
+  direction: ltr;
+  margin: 1em auto;
+  width: 76.433121%;
+  line-height: 0;
+}
+.tm-w-tape p { margin: 0; padding: 0; text-indent: 0; }
+.tm-w-tape img { display: block; width: 100%; height: auto; margin: 0; }
+.tm-w-tape .tm-w-labels {
+  position: absolute;
+  inset: 45.14563% 3.75% auto;
+  transform: translateY(-50%);
+  color: #090d11;
+  font-size: 4.383cqi;
+  line-height: 1;
+  pointer-events: none;
+}
+.tm-w-tape .tm-w-labels > p {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  align-items: center;
+  text-align: center;
+}
+.tm-w-tape .tm-blank { font-size: 1.1em; }
+.tm-w-tape .tm-unvisited { color: #878f96; }
+.tm-w-tape .tm-w-state {
+  position: absolute;
+  left: 29.444444%;
+  top: 76.2%;
+  transform: translate(-50%, -50%);
+  font-size: 3.45cqi;
+  line-height: 1;
+  color: #090d11;
+  pointer-events: none;
+}
+.tm-w-tape .tm-w-state > p,
+.tm-w-tape .tm-w-labels > p { font-size: inherit; line-height: 1; }
+</style>
+<div class="tm-w-tape" role="img" aria-label="The tape reads w sub 1, w sub 2, centered dots, w sub n, and a blank. The head in state q sub 0 points to w sub 1.">
+<p><img src="turing-machine-w-frame.svg" class="nolightbox img-fluid" style="width:100.0%" alt=""></p>
+<div class="tm-w-labels" aria-hidden="true">
+<p><span class="tm-blank tm-unvisited"><span class="math inline">\(\sqcup\)</span></span><span class="tm-blank tm-unvisited"><span class="math inline">\(\sqcup\)</span></span><span class="tm-symbol"><span class="math inline">\(w_1\)</span></span><span class="tm-symbol"><span class="math inline">\(w_2\)</span></span><span class="tm-symbol"><span class="math inline">\(\cdots\)</span></span><span class="tm-symbol"><span class="math inline">\(w_n\)</span></span><span class="tm-symbol"><span class="math inline">\(\sqcup\)</span></span><span class="tm-blank tm-unvisited"><span class="math inline">\(\sqcup\)</span></span><span class="tm-blank tm-unvisited"><span class="math inline">\(\sqcup\)</span></span></p>
+</div>
+<div class="tm-w-state" aria-hidden="true">
+<p><span class="math inline">\(q_0\)</span></p>
+</div>
+</div>
+<p>After the machine is initialized, we apply the transition function over and over, updating the state and the tape contents. Eventually, the machine might reach a special <em>halting state.</em> There are two halting states, denoted <span class="math inline">\(q_{\text{accept}}\)</span> and <span class="math inline">\(q_{\text{reject}}\)</span>. If the machine reaches either of these states, it “halts” and the computation is done. Accepting and rejecting are the two possible outputs of the computation. The states <span class="math inline">\(q_{\text{accept}}\)</span> are <span class="math inline">\(q_{\text{reject}}\)</span> are analogous to the statements <code>return True</code> and <code>return False</code> in the Python programming language, respectively.</p>
+<p>It’s also possible that the machine runs forever without ever reaching a halting state. In this case, we say the machine <em>loops</em> on the input, even if the machine’s behavior is more complicated than a literal loop.</p>
+</section>
+</section>
+<section id="the-turing-machine-model-a-rigorous-description" class="level2" data-number="2.3">
+<h2 data-number="2.3" class="anchored" data-anchor-id="the-turing-machine-model-a-rigorous-description"><span class="header-section-number">2.3</span> The Turing machine model (a rigorous description)</h2>
+<p>In the previous section, we described Turing machines informally, with pictures and metaphors. I hope that the informal description is reasonably clear. However, the informal description does not meet mathematicians’ standards of rigor and precision. In this section, we present the “official,” rigorous, mathematical definition of the Turing machine model.</p>
+<p>You can think of the rigorous definition as the “fine print,” clarifying any ambiguities in the informal definition. Having a precise, rigorous definition of the model will enable us to reason carefully about the model, so we can write rock-solid impossibility proofs. While you study the rigorous definitions, ask yourself whether they match the understanding you had based on the informal descriptions, and resolve any discrepancies.</p>
+<section id="machines-and-configurations" class="level3" data-number="2.3.1">
+<h3 data-number="2.3.1" class="anchored" data-anchor-id="machines-and-configurations"><span class="header-section-number">2.3.1</span> Machines and configurations</h3>
+<div id="def-tm" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 2.1 (Turing machines)</strong></span> A <em>Turing machine</em> is a 6-tuple <span class="math display">\[
+M = (Q, q_0, q_{\text{accept}}, q_{\text{reject}}, \Sigma, \delta)
+\]</span> satisfying the following.</p>
+<ul>
+<li><span class="math inline">\(Q\)</span> is a finite set, called the set of “states.”</li>
+<li><span class="math inline">\(q_0, q_{\text{accept}}, q_{\text{reject}} \in Q\)</span> and <span class="math inline">\(q_{\text{accept}} \neq q_{\text{reject}}\)</span>.</li>
+<li><span class="math inline">\(\Sigma\)</span> is an alphabet, called the “tape alphabet,” such that <span class="math inline">\(\{0, 1, \sqcup\} \subseteq \Sigma\)</span> and <span class="math inline">\(Q \cap \Sigma = \emptyset\)</span>.</li>
+<li><span class="math inline">\(\delta\)</span> is a function <span class="math inline">\(\delta \colon Q \times \Sigma \to \Sigma \times \{\mathrm{L}, \mathrm{R}\} \times Q\)</span>, called the “transition function.”</li>
+</ul>
+</div>
+<p>The transition function <span class="math inline">\(\delta\)</span> describes the local evolution of the Turing machine, as we’ve discussed informally. To describe the <em>global</em> evolution of the Turing machine, we use the notion of a <em>configuration</em>.</p>
+<div id="def-configuration" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 2.2 (Configurations)</strong></span> A <em>configuration</em> of a Turing machine <span class="math inline">\(M\)</span> is a string <span class="math inline">\(uqv\)</span>, where <span class="math inline">\(u \in \Sigma^*\)</span>, <span class="math inline">\(q \in Q\)</span>, <span class="math inline">\(v \in \Sigma^*\)</span>, and <span class="math inline">\(v \neq \epsilon\)</span>.</p>
+</div>
+<p>The idea is that a configuration represents a “snapshot” of the Turing machine’s computation. The configuration <span class="math inline">\(uqv\)</span> represents the scenario in which the tape contains <span class="math inline">\(uv\)</span>, the machine is in state <span class="math inline">\(q\)</span>, and the head is pointing at the first symbol of <span class="math inline">\(v\)</span>.</p>
+<style>
+.tm-uv-tape {
+  position: relative;
+  container-type: inline-size;
+  direction: ltr;
+  margin: 1em auto;
+  width: 100%;
+  line-height: 0;
+}
+.tm-uv-tape p { margin: 0; padding: 0; text-indent: 0; }
+.tm-uv-tape img { display: block; width: 100%; height: auto; margin: 0; }
+.tm-uv-tape .tm-uv-labels {
+  position: absolute;
+  inset: 45.14563% 2.866242% auto;
+  transform: translateY(-50%);
+  color: #090d11;
+  font-size: 3.35cqi;
+  line-height: 1;
+  pointer-events: none;
+}
+.tm-uv-tape .tm-uv-labels > p {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: center;
+  text-align: center;
+}
+.tm-uv-tape .tm-blank { font-size: 1.1em; }
+.tm-uv-tape .tm-unvisited { color: #878f96; }
+.tm-uv-tape .tm-uv-state {
+  position: absolute;
+  left: 53.927813%;
+  top: 75.25%;
+  transform: translate(-50%, -50%);
+  font-size: 3.05cqi;
+  line-height: 1;
+  color: #090d11;
+  pointer-events: none;
+}
+.tm-uv-tape .tm-uv-state > p,
+.tm-uv-tape .tm-uv-labels > p { font-size: inherit; line-height: 1; }
+</style>
+<div class="tm-uv-tape" role="img" aria-label="The eight tape cells read u sub 1, u sub 2, centered dots, u sub n, v sub 1, v sub 2, centered dots, v sub m. The head in state q points to v sub 1.">
+<p><img src="turing-machine-uv-frame.svg" class="nolightbox img-fluid" style="width:100.0%" alt=""></p>
+<div class="tm-uv-labels" aria-hidden="true">
+<p><span class="tm-blank tm-unvisited"><span class="math inline">\(\sqcup\)</span></span><span class="tm-blank tm-unvisited"><span class="math inline">\(\sqcup\)</span></span><span class="tm-symbol"><span class="math inline">\(u_1\)</span></span><span class="tm-symbol"><span class="math inline">\(u_2\)</span></span><span class="tm-symbol"><span class="math inline">\(\cdots\)</span></span><span class="tm-symbol"><span class="math inline">\(u_n\)</span></span><span class="tm-symbol"><span class="math inline">\(v_1\)</span></span><span class="tm-symbol"><span class="math inline">\(v_2\)</span></span><span class="tm-symbol"><span class="math inline">\(\cdots\)</span></span><span class="tm-symbol"><span class="math inline">\(v_m\)</span></span><span class="tm-blank tm-unvisited"><span class="math inline">\(\sqcup\)</span></span><span class="tm-blank tm-unvisited"><span class="math inline">\(\sqcup\)</span></span></p>
+</div>
+<div class="tm-uv-state" aria-hidden="true">
+<p><span class="math inline">\(q\)</span></p>
+</div>
+</div>
+<div id="def-initial-configuration" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 2.3 (The initial configuration)</strong></span> Let <span class="math inline">\(M\)</span> be a Turing machine and let <span class="math inline">\(w \in \{0, 1\}^*\)</span>. The <em>initial configuration</em> of <span class="math inline">\(M\)</span> on <span class="math inline">\(w\)</span> is <span class="math inline">\(q_0 w \sqcup\)</span>.</p>
+</div>
+<div id="def-next" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 2.4 (The “next” configuration)</strong></span> Let <span class="math inline">\(M\)</span> be a Turing machine and let <span class="math inline">\(uqv\)</span> be a configuration, say <span class="math inline">\(u = u_1 u_2 \dots u_n\)</span> and <span class="math inline">\(v = v_1 v_2 \dots v_m\)</span>. Let <span class="math inline">\((b, D, q') = \delta(q, v_1)\)</span>. We define <span class="math inline">\(\mathrm{NEXT}(uqv)\)</span> by splitting into four cases.</p>
+<ol type="1">
+<li>If <span class="math inline">\(D = \mathrm{R}\)</span> and <span class="math inline">\(m &gt; 1\)</span>, then <span class="math inline">\(\mathrm{NEXT}(uqv) = u_1 u_2 \dots u_n b q' v_2 v_3 \dots v_m\)</span>.</li>
+<li>If <span class="math inline">\(D = \mathrm{R}\)</span> and <span class="math inline">\(m = 1\)</span>, then <span class="math inline">\(\mathrm{NEXT}(uqv) = u_1 u_2 \dots u_n b q' \sqcup\)</span>.</li>
+<li>If <span class="math inline">\(D = \mathrm{L}\)</span> and <span class="math inline">\(n &gt; 0\)</span>, then <span class="math inline">\(\mathrm{NEXT}(uqv) = u_1 u_2 \dots u_{n - 1} q' u_n b v_2 v_3 \dots v_m\)</span>.</li>
+<li>If <span class="math inline">\(D = \mathrm{L}\)</span> and <span class="math inline">\(n = 0\)</span>, then <span class="math inline">\(\mathrm{NEXT}(uqv) = q' \sqcup b v_2 v_3 \dots v_m\)</span>.</li>
+</ol>
+<p>We write <span class="math inline">\(\mathrm{NEXT}_M(uqv)\)</span> if the machine <span class="math inline">\(M\)</span> is not clear from context.</p>
+</div>
+<p>Cases 2 and 4 occur when the head moves off the right and left edges of the tape, respectively, so we need to create a new blank cell.</p>
+<div id="def-halting" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 2.5 (Halting configurations)</strong></span> An <em>accepting</em> configuration is a configuration of the form <span class="math inline">\(u q_{\text{accept}} v\)</span>. A <em>rejecting</em> configuration is a configuration of the form <span class="math inline">\(u q_{\text{reject}} v\)</span>. A <em>halting</em> configuration is an accepting configuration or a rejecting configuration.</p>
+</div>
+</section>
+<section id="computation-histories" class="level3" data-number="2.3.2">
+<h3 data-number="2.3.2" class="anchored" data-anchor-id="computation-histories"><span class="header-section-number">2.3.2</span> Computation histories</h3>
+<p>The <span class="math inline">\(\mathrm{NEXT}\)</span> function performs a single step of a Turing machine’s computation. By applying the <span class="math inline">\(\mathrm{NEXT}\)</span> function many times, we get the full <em>computation history</em>.</p>
+<div id="def-computation-history" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 2.6 (Computation history)</strong></span> Let <span class="math inline">\(M\)</span> be a Turing machine, let <span class="math inline">\(w \in \{0, 1\}^*\)</span>, and let <span class="math inline">\(C_0\)</span> be the initial configuration of <span class="math inline">\(M\)</span> on <span class="math inline">\(w\)</span>, i.e., <span class="math inline">\(C_0 = q_0 w \sqcup\)</span>. Inductively, for each <span class="math inline">\(i \geq 0\)</span>, define <span class="math inline">\({C_{i + 1} = \mathrm{NEXT}(C_i)}\)</span>.</p>
+<p>Suppose there is some <span class="math inline">\(i\)</span> such that <span class="math inline">\(C_i\)</span> is a halting configuraiton. In this case, we say that <span class="math inline">\(M\)</span> <em>halts</em> on <span class="math inline">\(w\)</span>. Let <span class="math inline">\(T\)</span> be the first such <span class="math inline">\(i\)</span>. The <em>computation history</em> of <span class="math inline">\(M\)</span> on <span class="math inline">\(w\)</span> is the sequence <span class="math inline">\(C_0, C_1, \dots, C_T\)</span>. If <span class="math inline">\(C_T\)</span> is an accepting configuration, we say that <span class="math inline">\(M\)</span> <em>accepts</em> <span class="math inline">\(w\)</span>, whereas if <span class="math inline">\(C_T\)</span> is a rejecting configuration, we say that <span class="math inline">\(M\)</span> <em>rejects</em> <span class="math inline">\(w\)</span>.</p>
+<p>Now suppose there is no <span class="math inline">\(i\)</span> such that <span class="math inline">\(C_i\)</span> is a halting configuration. In this case, we say that <span class="math inline">\(M\)</span> <em>loops</em> on <span class="math inline">\(w\)</span>. The <em>computation history</em> of <span class="math inline">\(M\)</span> on <span class="math inline">\(w\)</span> is the infinite sequence <span class="math inline">\(C_0, C_1, C_2, \dots\)</span>.</p>
+</div>
+<p>The <em>running time</em> of <span class="math inline">\(M\)</span> on <span class="math inline">\(w\)</span> is the number of steps it takes before halting. The <em>space used</em> by <span class="math inline">\(M\)</span> on <span class="math inline">\(w\)</span> is the number of tape cells it uses. The precise definitions are as follows.</p>
+<div id="def-time" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 2.7 (Time)</strong></span> Let <span class="math inline">\(M\)</span> be a Turing machine and let <span class="math inline">\(w \in \{0, 1\}^*\)</span>. If <span class="math inline">\(M\)</span> halts on <span class="math inline">\(w\)</span>, say with computation history <span class="math inline">\(C_0, C_1, \dots, C_T\)</span>, then we refer to <span class="math inline">\(T\)</span> as the <em>running time</em> of <span class="math inline">\(M\)</span> on <span class="math inline">\(w\)</span>. If <span class="math inline">\(M\)</span> loops on <span class="math inline">\(w\)</span>, then we define the running time of <span class="math inline">\(M\)</span> on <span class="math inline">\(w\)</span> to be <span class="math inline">\(\infty\)</span>.</p>
+</div>
+<div id="def-space" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 2.8 (Space)</strong></span> Let <span class="math inline">\(M\)</span> be a Turing machine and let <span class="math inline">\(w \in \{0, 1\}^*\)</span>. If <span class="math inline">\(M\)</span> halts on <span class="math inline">\(w\)</span>, say with computation history <span class="math inline">\(C_0, C_1, \dots, C_T\)</span>, then the <em>space used</em> by <span class="math inline">\(M\)</span> on <span class="math inline">\(w\)</span> is <span class="math inline">\(|C_T| - 1\)</span>. If <span class="math inline">\(M\)</span> loops on <span class="math inline">\(w\)</span>, say with computation history <span class="math inline">\(C_0, C_1, C_2, \dots\)</span>, then the space used by <span class="math inline">\(M\)</span> on <span class="math inline">\(w\)</span> is <span class="math display">\[
+    \lim_{i \to \infty} |C_i| - 1.
+\]</span></p>
+</div>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="./index.html" class="pagination-link" aria-label="Introduction">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./languages.html" class="pagination-link" aria-label="Languages">
+        <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Languages</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
