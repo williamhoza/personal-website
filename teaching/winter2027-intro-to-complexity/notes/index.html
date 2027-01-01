@@ -225,10 +225,10 @@ window.Quarto = {
 <h1 data-number="1"><span class="header-section-number">1</span> Introduction</h1>
 <section id="what-this-course-is-about" class="level2" data-number="1.1">
 <h2 data-number="1.1" class="anchored" data-anchor-id="what-this-course-is-about"><span class="header-section-number">1.1</span> What this course is about</h2>
-<p>This course is about the ultimate limits of human knowledge. More specifically, it’s about the limits of computation as a method of generating knowledge.</p>
-<p>You’ve been using computation to generate knowledge since you were a kid. For example, you might use a calculator to figure out the product of <span class="math inline">\(514\)</span> and <span class="math inline">\(728\)</span>. In a pinch, you could even compute it by hand, using the multiplication algorithm that you were taught in grade school.</p>
-<p>In this course, we will develop techniques for identifying problems that <em>cannot</em> be solved through computation. You were never taught any algorithms for solving these problems, because no such algorithms exist.</p>
-<p>The tricky thing about this subject is that a problem that appears unsolvable might actually be solvable. For example, suppose you want to compute the infinite series <span class="math inline">\(1 + \frac{1}{2} + \frac{1}{4} + \frac{1}{8} + \cdots\)</span>. There are infinitely many terms, so it seems like computing the sum will take an infinite amount of time, but it doesn’t. There is a shortcut. One can prove that for any real number <span class="math inline">\(r\)</span> such that <span class="math inline">\(|r| &lt; 1\)</span>, we have <span class="math display">\[
+<p>This course is about the ultimate limits of human knowledge.</p>
+<p>Specifically, it’s about the limits of computation as a method of generating knowledge. You’ve been using computation to generate knowledge since you were a kid. For example, you might use a calculator to figure out the product of <span class="math inline">\(514\)</span> and <span class="math inline">\(728\)</span>. In a pinch, you could even compute it by hand, using the multiplication algorithm that you were taught in grade school.</p>
+<p>In this course, we will develop techniques for identifying problems that cannot be solved through computation. You were never taught any algorithms for solving these problems, because no such algorithms exist.</p>
+<p>The tricky thing about this subject is that a problem that appears unsolvable might actually be solvable. For example, one might expect that computing an infinite series such as <span class="math inline">\(1 + \frac{1}{2} + \frac{1}{4} + \frac{1}{8} + \cdots \;\)</span> would take an infinite amount of time, but it doesn’t. There is a shortcut. One can show that for any real number <span class="math inline">\(r\)</span> such that <span class="math inline">\(|r| &lt; 1\)</span>, we have <span class="math display">\[
 \sum_{k = 0}^{\infty} r^k = \frac{1}{1 - r}.
 \]</span> Therefore, with just a finite amount of arithmetic, we can compute <span class="math display">\[
 \sum_{k = 0}^{\infty} \left(\frac{1}{2}\right)^k = \frac{1}{1 - 1/2} = 2.
@@ -242,14 +242,14 @@ window.Quarto = {
 </section>
 <section id="why-you-should-care" class="level2" data-number="1.2">
 <h2 data-number="1.2" class="anchored" data-anchor-id="why-you-should-care"><span class="header-section-number">1.2</span> Why you should care</h2>
-<p>You might wonder what the point is of studying what cannot be done with computation. You might feel that it would be better to focus on the things computation <em>can</em> do. In fact, there are many excellent reasons to study undecidability and intractability. I’ll list just a few:</p>
+<p>You might wonder what the point is of studying what cannot be done with computation. Maybe you feel that it would be better to focus on the things computation <em>can</em> do. In fact, there are many excellent reasons to study undecidability and intractability. I’ll list just a few:</p>
 <ul>
 <li>You don’t want to waste your time trying to design algorithms that don’t exist. Understanding the limits of computation helps you figure out what to work on.</li>
-<li>We want to design cryptosystems in such a way that hacking and eavesdropping are intrinsically hard problems.</li>
-<li>Computation is ubiquitous. In this course, we will develop scientific laws of computation, which will help you make sense of the world around you.</li>
-<li>It turns out that the theory of computation is deep and interesting from a mathematical perspective.</li>
+<li>If you design or implement a cryptosystem, you want to make sure that hacking and eavesdropping are intrinsically hard problems.</li>
+<li>Computation is ubiquitous. The scientific laws of computation that we study in this course will help you make sense of the world around you.</li>
+<li>The theory of computation is deep and interesting from a mathematical perspective.</li>
 </ul>
-<p>Speaking of math, this course does have some mathematical prerequisites. I’ll assume you’re comfortable with fundamental concepts from discrete math such as sets, functions, and graphs. On the other hand, you might not have studied strings before from a mathematical perspective, so we’ll discuss them next.</p>
+<p>Speaking of math, I should mention that this course has some mathematical prerequisites. The main thing is that I’ll assume you’re comfortable reading and writing proofs. I’ll also assume you’re comfortable with fundamental concepts from discrete math such as sets, functions, and graphs. On the other hand, I won’t assume you’re familiar with <em>strings</em>, so let’s study them next.</p>
 </section>
 <section id="alphabets-and-strings" class="level2" data-number="1.3">
 <h2 data-number="1.3" class="anchored" data-anchor-id="alphabets-and-strings"><span class="header-section-number">1.3</span> Alphabets and strings</h2>
@@ -271,7 +271,7 @@ Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Make sure you understand the difference between a string and a set. If <span class="math inline">\(S\)</span> is a set, then <span class="math inline">\(|S|\)</span> denotes the number of elements of <span class="math inline">\(S\)</span>. This is different from the length of a string, because a symbol can appear multiple times in a string. For example, <span class="math inline">\(|1011| = 4\)</span>, whereas <span class="math inline">\(|\{1, 0, 1, 1\}| = 2\)</span>, because <span class="math inline">\(\{1, 0, 1, 1\}\)</span> is just a roundabout way of writing the set <span class="math inline">\(\{0, 1\}\)</span>. Furthermore, a string is ordered, whereas a set is unordered. For example, <span class="math inline">\(abc \neq cba\)</span>, whereas <span class="math inline">\(\{a, b, c\} = \{c, b, a\}\)</span>.</p>
+<p>Make sure you understand the difference between a string and a set. If <span class="math inline">\(S\)</span> is a set, then <span class="math inline">\(|S|\)</span> denotes the number of elements of <span class="math inline">\(S\)</span>. This is different from the length of a string, because a symbol can appear multiple times in a string. For example, <span class="math inline">\(|1011| = 4\)</span>, whereas <span class="math inline">\(|\{1, 0, 1, 1\}| = 2\)</span>, because <span class="math inline">\(\{1, 0, 1, 1\}\)</span> is just a roundabout way of writing the set <span class="math inline">\(\{0, 1\}\)</span>. Furthermore, a string is ordered, whereas a set is unordered. For example, <span class="math inline">\(\mathrm{abc} \neq \mathrm{cba}\)</span>, whereas <span class="math inline">\(\{\mathrm{a}, \mathrm{b}, \mathrm{c}\} = \{\mathrm{c}, \mathrm{b}, \mathrm{a}\}\)</span>.</p>
 </div>
 </div>
 <p>For any nonnegative integer <span class="math inline">\(n\)</span>, we let <span class="math inline">\(\Sigma^n\)</span> denote the set of length-<span class="math inline">\(n\)</span> strings over the alphabet <span class="math inline">\(\Sigma\)</span>. For example, <span class="math display">\[
@@ -294,7 +294,9 @@ Note
 </div>
 <p>We let <span class="math inline">\(\Sigma^*\)</span> denote the set of strings over <span class="math inline">\(\Sigma\)</span> of any finite length, including zero. In other words, <span class="math display">\[
     \Sigma^* = \bigcup_{n = 0}^{\infty} \Sigma^n.
-\]</span> For example, <span class="math inline">\(\{0, 1\}^* = \{\epsilon, 0, 1, 00, 01, 10, 11, 000, 001, 010, \dots\}\)</span>.</p>
+\]</span> For example, <span class="math display">\[
+\{0, 1\}^* = \{\epsilon, 0, 1, 00, 01, 10, 11, 000, 001, 010, \dots\}.
+\]</span></p>
 <p>If <span class="math inline">\(u\)</span> and <span class="math inline">\(v\)</span> are strings, then <span class="math inline">\(uv\)</span> denotes the <em>concatenation</em> of <span class="math inline">\(u\)</span> with <span class="math inline">\(v\)</span>. For example, if <span class="math inline">\(u = 101\)</span> and <span class="math inline">\(v = 1100\)</span>, then <span class="math inline">\(uv = 1011100\)</span>. If <span class="math inline">\(w\)</span> is a string and <span class="math inline">\(n \geq 0\)</span>, then <span class="math inline">\(w^n\)</span> denotes the concatenation of <span class="math inline">\(n\)</span> copies of <span class="math inline">\(w\)</span>. For example, <span class="math inline">\(\#^3 = \#\#\#\)</span>.</p>
 
 

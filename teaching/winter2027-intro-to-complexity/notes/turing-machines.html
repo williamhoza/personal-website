@@ -224,7 +224,7 @@ window.Quarto = {
 <section id="human-computation" class="level2" data-number="2.1">
 <h2 data-number="2.1" class="anchored" data-anchor-id="human-computation"><span class="header-section-number">2.1</span> Human computation</h2>
 <p>You might think of computers as modern technology, but <em>computation</em> is very old. Human beings have been computing by hand since ancient times. Smartphones and laptops merely automate the process.</p>
-<p>To develop a mathematical model of computation, we will focus on human computation, the original form of computation that modern devices imitate. The nice thing about this approach is that we can study computation without knowing anything about electronics. Computation is just a familiar, everday human act.</p>
+<p>To develop a mathematical model of computation, we will focus on human computation, the original form of computation that modern devices imitate. The nice thing about this approach is that we can study computation without knowing anything about electronics. Computation is a familiar, everyday human act. When we study computation, we study ourselves.</p>
 <p>So, what is it that we humans do when we compute?</p>
 <section id="example-palindromes" class="level3" data-number="2.1.1">
 <h3 data-number="2.1.1" class="anchored" data-anchor-id="example-palindromes"><span class="header-section-number">2.1.1</span> Example: Palindromes</h3>
@@ -437,8 +437,15 @@ window.Quarto = {
 </ul>
 <p>We can describe the algorithm using the following table, called the <em>transition function</em> of the algorithm.</p>
 <style>
+.tm-transition-table.scroll-x {
+  max-width: 100%;
+  overflow-x: auto;
+}
 .tm-transition-table table {
   border-collapse: collapse;
+  table-layout: auto;
+  width: 100%;
+  min-width: max-content;
 }
 .tm-transition-table table,
 .tm-transition-table table :is(thead, tbody, tfoot, tr) {
@@ -446,9 +453,11 @@ window.Quarto = {
 }
 .tm-transition-table table :is(th, td) {
   border: 1px solid #888;
+  /* Keep the explicit breaks between instructions. */
+  white-space: nowrap;
 }
 </style>
-<div class="tm-transition-table">
+<div class="tm-transition-table scroll-x">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 7%">
@@ -471,66 +480,66 @@ window.Quarto = {
 <tbody>
 <tr class="odd">
 <td><span class="math inline">\(q_0\)</span></td>
-<td>Underline <span class="math inline">\(0\)</span>.<br>
-Move right.<br>
-Go to state <span class="math inline">\(q_2\)</span>.</td>
-<td>Underline <span class="math inline">\(1\)</span>.<br>
-Move right.<br>
-Go to state <span class="math inline">\(q_1\)</span>.</td>
-<td>Output YES.</td>
-<td>Output YES.</td>
-<td>Output YES.</td>
+<td>Underline <span class="math inline">\(0\)</span><br>
+Move right<br>
+Go to state <span class="math inline">\(q_2\)</span></td>
+<td>Underline <span class="math inline">\(1\)</span><br>
+Move right<br>
+Go to state <span class="math inline">\(q_1\)</span></td>
+<td>Output YES</td>
+<td>Output YES</td>
+<td>Output YES</td>
 </tr>
 <tr class="even">
 <td><span class="math inline">\(q_1\)</span></td>
-<td>Move right.</td>
-<td>Move right.</td>
-<td>Move left.<br>
-Go to state <span class="math inline">\(q_3\)</span>.</td>
-<td>Move left.<br>
-Go to state <span class="math inline">\(q_3\)</span>.</td>
-<td>Move left.<br>
-Go to state <span class="math inline">\(q_3\)</span>.</td>
+<td>Move right</td>
+<td>Move right</td>
+<td>Move left<br>
+Go to state <span class="math inline">\(q_3\)</span></td>
+<td>Move left<br>
+Go to state <span class="math inline">\(q_3\)</span></td>
+<td>Move left<br>
+Go to state <span class="math inline">\(q_3\)</span></td>
 </tr>
 <tr class="odd">
 <td><span class="math inline">\(q_2\)</span></td>
-<td>Move right.</td>
-<td>Move right.</td>
-<td>Move left.<br>
-Go to state <span class="math inline">\(q_4\)</span>.</td>
-<td>Move left.<br>
-Go to state <span class="math inline">\(q_4\)</span>.</td>
-<td>Move left.<br>
-Go to state <span class="math inline">\(q_4\)</span>.</td>
+<td>Move right</td>
+<td>Move right</td>
+<td>Move left<br>
+Go to state <span class="math inline">\(q_4\)</span></td>
+<td>Move left<br>
+Go to state <span class="math inline">\(q_4\)</span></td>
+<td>Move left<br>
+Go to state <span class="math inline">\(q_4\)</span></td>
 </tr>
 <tr class="even">
 <td><span class="math inline">\(q_3\)</span></td>
-<td>Output NO.</td>
-<td>Underline <span class="math inline">\(1\)</span>.<br>
-Move left.<br>
-Go to state <span class="math inline">\(q_5\)</span>.</td>
-<td>Output YES.</td>
-<td>Output YES.</td>
+<td>Output NO</td>
+<td>Underline <span class="math inline">\(1\)</span><br>
+Move left<br>
+Go to state <span class="math inline">\(q_5\)</span></td>
+<td>Output YES</td>
+<td>Output YES</td>
 <td></td>
 </tr>
 <tr class="odd">
 <td><span class="math inline">\(q_4\)</span></td>
-<td>Underline <span class="math inline">\(0\)</span>.<br>
-Move left.<br>
-Go to state <span class="math inline">\(q_5\)</span>.</td>
-<td>Output NO.</td>
-<td>Output YES.</td>
-<td>Output YES.</td>
+<td>Underline <span class="math inline">\(0\)</span><br>
+Move left<br>
+Go to state <span class="math inline">\(q_5\)</span></td>
+<td>Output NO</td>
+<td>Output YES</td>
+<td>Output YES</td>
 <td></td>
 </tr>
 <tr class="even">
 <td><span class="math inline">\(q_5\)</span></td>
-<td>Move left.</td>
-<td>Move left.</td>
-<td>Move right.<br>
-Go to state <span class="math inline">\(q_0\)</span>.</td>
-<td>Move right.<br>
-Go to state <span class="math inline">\(q_0\)</span>.</td>
+<td>Move left</td>
+<td>Move left</td>
+<td>Move right<br>
+Go to state <span class="math inline">\(q_0\)</span></td>
+<td>Move right<br>
+Go to state <span class="math inline">\(q_0\)</span></td>
 <td></td>
 </tr>
 </tbody>

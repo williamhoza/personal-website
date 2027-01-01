@@ -22,3 +22,29 @@ div:is(.theorem, .remark, .solution) > :last-child {
   float: right;
   font-size: 1.1em;
 }
+
+@media screen {
+  main .scroll-x, main .math.display {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  /* Scroll the outer span. This keeps a numbered equation and its tag together. */
+  main .math.display {
+    display: block;
+    /* Horizontal scrolling also enables vertical scrolling by default.
+       Leave room above and below tall formulas and suppress the vertical bar. */
+    overflow-y: hidden;
+    padding-block: .5em .75em;
+    margin-block: .5em .25em;
+  }
+  main .math.display > :is(mjx-container[display], .katex-display) {
+    margin-block: 0;
+  }
+
+  /* Keep MathJax’s invisible screen-reader copy from enlarging the scroll area. */
+  main .math.display mjx-assistive-mml {
+    max-width: 1px;
+    max-height: 1px;
+  }
+}
