@@ -178,8 +178,9 @@ window.Quarto = {
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#code-as-data-machines-analyzing-machines" id="toc-code-as-data-machines-analyzing-machines" class="nav-link active" data-scroll-target="#code-as-data-machines-analyzing-machines"><span class="header-section-number">4.1</span> Code as data: Machines analyzing machines</a></li>
-  <li><a href="#diagonalization" id="toc-diagonalization" class="nav-link" data-scroll-target="#diagonalization"><span class="header-section-number">4.2</span> Diagonalization</a></li>
+  <li><a href="#code-as-data" id="toc-code-as-data" class="nav-link active" data-scroll-target="#code-as-data"><span class="header-section-number">4.1</span> Code as data</a></li>
+  <li><a href="#self-rejecting-turing-machines" id="toc-self-rejecting-turing-machines" class="nav-link" data-scroll-target="#self-rejecting-turing-machines"><span class="header-section-number">4.2</span> Self-rejecting Turing machines</a></li>
+  <li><a href="#diagonalization" id="toc-diagonalization" class="nav-link" data-scroll-target="#diagonalization"><span class="header-section-number">4.3</span> Diagonalization</a></li>
   </ul>
 </nav>
     </div>
@@ -214,10 +215,10 @@ window.Quarto = {
 <p><span class="theorem-title"><strong>Theorem 4.1</strong></span> There exists an undecidable language <span class="math inline">\(Y \subseteq \{0, 1\}^*\)</span>.</p>
 </div>
 <p>To prove <a href="#thm-exists-undecidable" class="quarto-xref">Theorem&nbsp;<span>4.1</span></a>, we need to define a language <span class="math inline">\(Y\)</span>, and then prove that there does not exist a Turing machine that decides <span class="math inline">\(Y\)</span>. This is a daunting task. We need to rule out all possible Turing machines, including machines that we’ve never thought about. How can we possibly do this?</p>
-<p>The idea is based on a classic paradox. Suppose the Nobel Foundation announces that they are seeking nominations for a new Nobel Prize in Humility. You feel that the nomination process itself is the perfect test for the prize, so you decide to nominate exactly those people who do not nominate themselves. Should you nominate yourself? There is no right answer: if you nominate yourself, you shouldn’t have, and if you don’t, then you should have.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></p>
+<p>The idea is based on a classic paradox. Suppose the Nobel Foundation announces that they are seeking nominations for a new Nobel Prize in Humility. You feel that the nomination process itself is the perfect test for the prize, so you decide to nominate exactly those people who do not nominate themselves. Should you nominate yourself? There is no right answer: if you nominate yourself, you shouldn’t have, and if you don’t, you should have.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></p>
 <p>We will construct our language <span class="math inline">\(Y\)</span> in such a way that trying to decide it creates a similar paradox. To make this idea work, we use the “code as data” principle, which we discuss next.</p>
-<section id="code-as-data-machines-analyzing-machines" class="level2" data-number="4.1">
-<h2 data-number="4.1" class="anchored" data-anchor-id="code-as-data-machines-analyzing-machines"><span class="header-section-number">4.1</span> Code as data: Machines analyzing machines</h2>
+<section id="code-as-data" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="code-as-data"><span class="header-section-number">4.1</span> Code as data</h2>
 <p>The idea that we can treat <em>code as data</em> is one of the most fruitful ideas in all of computer science. In our context, what it means is that we can encode a Turing machine <span class="math inline">\(M\)</span> as a string <span class="math inline">\(\langle M \rangle \in \{0, 1\}^*\)</span>. You should convince yourself that this is possible.</p>
 <p>If you think of a Turing machine as a physical contraption, then encoding it as a string might seem strange. However, you can also think of a Turing machine as a computer program, in which case encoding it as a string is completely natural. It’s normal to store a computer program either as source code or as an executable file, both of which are ultimately strings.</p>
 <p>The specific details of our encoding of Turing machines aren’t important. We’ll discuss one particular choice of encoding in Section ??, but for now, all that matters is that if <span class="math inline">\(M\)</span> and <span class="math inline">\(M'\)</span> are two distinct Turing machines, then <span class="math inline">\(\langle M \rangle \neq \langle M' \rangle\)</span>. The exception is that if <span class="math inline">\(M\)</span> and <span class="math inline">\(M'\)</span> have exactly the same behavior (they accept the same strings, reject the same strings, and loop on the same strings), then maybe <span class="math inline">\(\langle M \rangle = \langle M' \rangle\)</span>. For example, this situation arises if we construct <span class="math inline">\(M'\)</span> from <span class="math inline">\(M\)</span> by simply renaming states.</p>
@@ -225,6 +226,9 @@ window.Quarto = {
 <div id="pcp-code-as-data" class="theorem">
 <p><span class="theorem-title"><strong>Principle 4.1 (Code as data)</strong></span> Computer programs can be encoded as strings and used as inputs for other computer programs.</p>
 </div>
+</section>
+<section id="self-rejecting-turing-machines" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="self-rejecting-turing-machines"><span class="header-section-number">4.2</span> Self-rejecting Turing machines</h2>
 <p>Now here’s where things get really interesting. There is nothing stopping us from feeding a Turing machine <span class="math inline">\(M\)</span> into <em>itself</em>. That is, we can run <span class="math inline">\(M\)</span> on the input <span class="math inline">\(\langle M \rangle\)</span>. When we run <span class="math inline">\(M\)</span> on <span class="math inline">\(\langle M \rangle\)</span>, just like when we run it on any other input, there are three possibilities:</p>
 <ul>
 <li><span class="math inline">\(M\)</span> might accept <span class="math inline">\(\langle M \rangle\)</span>.</li>
@@ -246,87 +250,112 @@ window.Quarto = {
 <p><span class="proof-title"><em>Proof</em>. </span>Let <span class="math inline">\(M\)</span> be any Turing machine. We will show that <span class="math inline">\(M\)</span> does not decide <span class="math inline">\(\text{SELF-REJECTORS}\)</span>. As a thought experiment, let’s consider what happens when we run <span class="math inline">\(M\)</span> on <span class="math inline">\(\langle M \rangle\)</span>.</p>
 <ul>
 <li>Case 1: Suppose <span class="math inline">\(M\)</span> rejects <span class="math inline">\(\langle M \rangle\)</span>. By definition, this means <span class="math inline">\(M\)</span> is self-rejecting, so <span class="math inline">\({\langle M \rangle \in \text{SELF-REJECTORS}}\)</span>. Therefore, there is a string in the language that <span class="math inline">\(M\)</span> rejects, so <span class="math inline">\(M\)</span> does not decide the language.</li>
-<li>Case 2: Suppose <span class="math inline">\(M\)</span> doesn’t reject <span class="math inline">\(\langle M \rangle\)</span>. By definition, this means that <span class="math inline">\(M\)</span> is not self-rejecting, so <span class="math inline">\({\langle M \rangle \notin \text{SELF-REJECTORS}}\)</span>. Therefore, there is a string outside the language that <span class="math inline">\(M\)</span> doesn’t reject, so <span class="math inline">\(M\)</span> does not decide the language.</li>
+<li>Case 2: Suppose <span class="math inline">\(M\)</span> doesn’t reject <span class="math inline">\(\langle M \rangle\)</span>. By definition, this means that <span class="math inline">\(M\)</span> is not self-rejecting, so <span class="math inline">\({\langle M \rangle \notin \text{SELF-REJECTORS}}\)</span>. Therefore, there is a string <em>outside</em> the language that <span class="math inline">\(M\)</span> <em>doesn’t</em> reject, so <span class="math inline">\(M\)</span> does not decide the language.</li>
 </ul>
 </div>
+<p>To recap, a machine that decides <span class="math inline">\(\text{SELF-REJECTORS}\)</span> would have to reject exactly those machines that do not reject themselves. We show that this is impossible by asking whether such a machine would reject itself, just like the Humility Prize paradox.</p>
 </section>
-<section id="diagonalization" class="level2" data-number="4.2">
-<h2 data-number="4.2" class="anchored" data-anchor-id="diagonalization"><span class="header-section-number">4.2</span> Diagonalization</h2>
-<p>The technique we used to construct an undecidable language is called “diagonalization” because of a certain way of visualizing it. Let <span class="math inline">\(\langle M_1 \rangle, \langle M_2 \rangle, \langle M_3 \rangle, \dots\)</span> be an enumeration of all possible encodings of Turing machines, e.g., in order of increasing length. Imagine an infinite table. The cell at row <span class="math inline">\(i\)</span> and column <span class="math inline">\(j\)</span> says what <span class="math inline">\(M_i\)</span> does on input <span class="math inline">\(\langle M_j \rangle\)</span>: accept (✔️), reject (❌), or loop (♾️).</p>
-<p>Now construct a new row, describing the behavior of a hypothetical machine <span class="math inline">\(M_*\)</span> that decides <span class="math inline">\(\text{SELF-REJECTORS}\)</span>. That is, in position <span class="math inline">\(i\)</span>, we put ✔️ if <span class="math inline">\(\langle M_i \rangle \in \text{SELF-REJECTORS}\)</span>, and we put ❌ if <span class="math inline">\(\langle M_i \rangle \notin \text{SELF-REJECTORS}\)</span>.</p>
+<section id="diagonalization" class="level2" data-number="4.3">
+<h2 data-number="4.3" class="anchored" data-anchor-id="diagonalization"><span class="header-section-number">4.3</span> Diagonalization</h2>
+<p>The technique we used to construct an undecidable language is called “diagonalization” because of a certain way of visualizing it. Let <span class="math inline">\(M_1, M_2, M_3, \dots\)</span> be a list of all the Turing machines that decide languages.<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a> Now imagine an infinite table. If <span class="math inline">\(M_i\)</span> accepts <span class="math inline">\(\langle M_j \rangle\)</span>, then put a <span class="math inline">\(1\)</span> in the cell in row <span class="math inline">\(i\)</span> and column <span class="math inline">\(j\)</span>. Otherwise, put a <span class="math inline">\(0\)</span>. Consider the sequence of entries on the diagonal, and let <span class="math inline">\(Y\)</span> be the “opposite” of the diagonal sequence, i.e., replace each <span class="math inline">\(0\)</span> with a <span class="math inline">\(1\)</span> and vice versa. That way, <span class="math inline">\(Y\)</span> must not appear as a row in the table, because <span class="math inline">\(Y\)</span> disagrees with row <span class="math inline">\(i\)</span> in position <span class="math inline">\(i\)</span>.</p>
 <style>
-.tm-diagonal {
-  --grid: #9aafb6;
-  --accent: #174f67;
-  --tint: #e7f4f7;
-  overflow: visible;
+.tm-diagonal.scroll-x {
+  --tm-grid: #9aafb6;
+  --tm-header: #ebf0f3;
+  --tm-edge: #174f67;
+  --tm-tint: #e7f4f7;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
   container-type: inline-size;
-  margin-block: 1.25em;
+  /* Reserve a little space inside the scroll area for math glyphs. */
+  padding-block: .25em;
+  margin-block: 1em;
 }
 body.quarto-dark .tm-diagonal {
-  --grid: #657c85;
-  --accent: #94d4e7;
-  --tint: #163b49;
+  --tm-grid: #657c85;
+  --tm-header: #293941;
+  --tm-edge: #94d4e7;
+  --tm-tint: #163b49;
 }
+
+/* Use the same six columns for both tables, even when scrolling. */
 .tm-diagonal table {
-  display: table;
-  overflow: visible;
-  width: auto;
-  max-width: 100%;
-  table-layout: auto;
-  margin: 0 auto;
+  width: clamp(19em, 100%, 24em);
+  max-width: none;
+  table-layout: fixed;
   border-collapse: collapse;
+  margin: 0 auto;
+  border: 0;
 }
-.tm-diagonal table .math mjx-container { display: flex; justify-content: center; }
-.tm-diagonal table colgroup { display: none; }
+.tm-diagonal table + table { margin-top: .65em; }
+.tm-diagonal colgroup { display: none; }
+.tm-diagonal table :is(thead, tbody, tr) { border: 0; }
 .tm-diagonal table :is(th, td) {
-  border: 1px solid var(--grid);
+  border: 1px solid var(--tm-grid);
   background: transparent;
-  padding: .28em .85em;
-  min-width: 3.55em;
+  box-shadow: none;
   height: 2.5em;
+  padding: .28em .22em;
   text-align: center;
   vertical-align: middle;
   white-space: nowrap;
   font-weight: normal;
   line-height: 1.25;
 }
-.tm-diagonal table thead th { border-bottom: 2px solid var(--grid); }
-.tm-diagonal tbody tr:is(:nth-child(-n+4), :last-child) td:nth-child(n+2):nth-child(-n+5) {
-  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+.tm-diagonal table .math mjx-container {
+  display: flex;
+  justify-content: center;
 }
-.tm-diagonal table tbody :is(
+.tm-diagonal table :is(thead th, tr > :first-child) {
+  background-color: var(--tm-header);
+}
+
+/* The last highlighted cell contains the diagonal ellipsis. */
+.tm-diagonal table + table tbody :is(
   tr:nth-child(1) td:nth-child(2),
   tr:nth-child(2) td:nth-child(3),
   tr:nth-child(3) td:nth-child(4),
-  tr:nth-child(4) td:nth-child(5)
+  tr:nth-child(4) td:nth-child(5),
+  tr:nth-child(5) td:nth-child(6)
 ) {
-  position: relative;
-  background: var(--tint);
-  outline: 4px solid var(--accent);
-  outline-offset: -2px;
-  z-index: 1;
+  background-color: var(--tm-tint);
+  outline: 3px solid var(--tm-edge);
+  outline-offset: -3px;
 }
-.tm-diagonal table tbody tr:last-child td {
-  border-top: 4px solid var(--accent);
-}
-@container (max-width: 26em) {
-  .tm-diagonal table { font-size: clamp(.75rem, 4.7cqi, 1em); }
-  .tm-diagonal table :is(th, td) {
-    min-width: 3em;
-    padding-inline: .35em;
-  }
+@container (max-width: 20em) {
+  .tm-diagonal table { font-size: clamp(.8125rem, 5.2cqi, 1em); }
 }
 </style>
-<div class="tm-diagonal">
+<div class="tm-diagonal scroll-x">
 <table class="caption-top table">
 <colgroup>
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
+<col style="width: 8%">
+<col style="width: 8%">
+<col style="width: 8%">
+<col style="width: 8%">
+<col style="width: 8%">
+<col style="width: 15%">
+</colgroup>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(Y\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(\cdots\)</span></td>
+</tr>
+</tbody>
+</table>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 9%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 9%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -341,34 +370,34 @@ body.quarto-dark .tm-diagonal {
 <tbody>
 <tr class="odd">
 <td style="text-align: center;"><span class="math inline">\(M_1\)</span></td>
-<td style="text-align: center;">✔️</td>
-<td style="text-align: center;">✔️</td>
-<td style="text-align: center;">❌</td>
-<td style="text-align: center;">♾️</td>
+<td style="text-align: center;"><span class="math inline">\(1\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1\)</span></td>
 <td style="text-align: center;"><span class="math inline">\(\cdots\)</span></td>
 </tr>
 <tr class="even">
 <td style="text-align: center;"><span class="math inline">\(M_2\)</span></td>
-<td style="text-align: center;">❌</td>
-<td style="text-align: center;">❌</td>
-<td style="text-align: center;">✔️</td>
-<td style="text-align: center;">✔️</td>
+<td style="text-align: center;"><span class="math inline">\(0\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1\)</span></td>
 <td style="text-align: center;"><span class="math inline">\(\cdots\)</span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: center;"><span class="math inline">\(M_3\)</span></td>
-<td style="text-align: center;">✔️</td>
-<td style="text-align: center;">✔️</td>
-<td style="text-align: center;">❌</td>
-<td style="text-align: center;">❌</td>
+<td style="text-align: center;"><span class="math inline">\(1\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0\)</span></td>
 <td style="text-align: center;"><span class="math inline">\(\cdots\)</span></td>
 </tr>
 <tr class="even">
 <td style="text-align: center;"><span class="math inline">\(M_4\)</span></td>
-<td style="text-align: center;">♾️</td>
-<td style="text-align: center;">✔️</td>
-<td style="text-align: center;">❌</td>
-<td style="text-align: center;">♾️</td>
+<td style="text-align: center;"><span class="math inline">\(1\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1\)</span></td>
 <td style="text-align: center;"><span class="math inline">\(\cdots\)</span></td>
 </tr>
 <tr class="odd">
@@ -379,18 +408,10 @@ body.quarto-dark .tm-diagonal {
 <td style="text-align: center;"><span class="math inline">\(\vdots\)</span></td>
 <td style="text-align: center;"><span class="math inline">\(\ddots\)</span></td>
 </tr>
-<tr class="even">
-<td style="text-align: center;"><span class="math inline">\(M_*\)</span></td>
-<td style="text-align: center;">❌</td>
-<td style="text-align: center;">✔️</td>
-<td style="text-align: center;">✔️</td>
-<td style="text-align: center;">❌</td>
-<td style="text-align: center;"><span class="math inline">\(\cdots\)</span></td>
-</tr>
 </tbody>
 </table>
 </div>
-<p>The crucial observation is that this new <span class="math inline">\(M_*\)</span> row disagrees with the highlighted diagonal sequence in every position, because of the way we defined <span class="math inline">\(\text{SELF-REJECTORS}\)</span>. Therefore, the new row cannot be a duplicate of one of the previous rows, because it disagrees with row <span class="math inline">\(i\)</span> in position <span class="math inline">\(i\)</span>. Therefore, none of the actual machines <span class="math inline">\(M_1, M_2, \dots\)</span> matches the behavior of the hypothetical machine <span class="math inline">\(M_*\)</span>, so <span class="math inline">\(\text{SELF-REJECTORS}\)</span> is undecidable.</p>
+<p>Finally, we interpret <span class="math inline">\(Y\)</span> as a language: a <span class="math inline">\(1\)</span> in position <span class="math inline">\(j\)</span> means <span class="math inline">\(\langle M_j \rangle \in Y\)</span>, and a <span class="math inline">\(0\)</span> means <span class="math inline">\(\langle M_j \rangle \notin Y\)</span>. By construction, none of the machines in our list decides <span class="math inline">\(Y\)</span>, so <span class="math inline">\(Y\)</span> is undecidable.</p>
 <p>Diagonalization is one of the greatest proof techniques of all time. Georg Cantor invented it in the 1800s while studying the nature of infinity. Later, in the 1900s, mathematicians such as Alan Turing figured out how to use diagonalization to get insights into the nature of computation.</p>
 
 
@@ -399,6 +420,7 @@ body.quarto-dark .tm-diagonal {
 <hr>
 <ol>
 <li id="fn1"><p>The more common version of this paradox is the <a href="https://en.wikipedia.org/wiki/Barber_paradox">barber paradox</a>. It’s closely related to the <a href="https://en.wikipedia.org/wiki/Liar_paradox">liar paradox</a> and <a href="https://en.wikipedia.org/wiki/Russell%27s_paradox">Russell’s paradox</a>.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>For example, we can arrange Turing machines in increasing order of encoding length. If two Turing machines have the same encoding, only include one of them in the list.<a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
 </ol>
 </section>
 
